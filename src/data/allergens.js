@@ -1,13 +1,13 @@
 export const TREE_NUTS_LIST = [
-  { id: "walnut", name: { nl: "Walnoten", en: "Walnuts", de: "Walnüsse", fr: "Noix", es: "Nuez de nogal", it: "Noci" } },
+  { id: "walnut", name: { nl: "Walnoten", en: "Walnuts", de: "Walnüsse", fr: "Noix", es: "las nueces / Nuez de nogal", it: "Noci" } },
   { id: "brazil_nut", name: { nl: "Paranoten", en: "Brazil nuts", de: "Paranüsse", fr: "Noix du Brésil", es: "Nueces de Brasil", it: "Noci del Brasile" } },
   { id: "pistachio", name: { nl: "Pistachenoten", en: "Pistachios", de: "Pistazien", fr: "Pistaches", es: "Pistachos", it: "Pistacchi" } },
   { id: "almond", name: { nl: "Amandelen", en: "Almonds", de: "Mandeln", fr: "Amandes", es: "Almendras", it: "Mandorle" } },
   { id: "hazelnut", name: { nl: "Hazelnoten", en: "Hazelnuts", de: "Haselnüsse", fr: "Noisettes", es: "Avellanas", it: "Nocciole" } },
   { id: "cashew", name: { nl: "Cashewnoten", en: "Cashews", de: "Cashews", fr: "Noix de cajou", es: "Anacardos / Marañón", it: "Anacardi" } },
-  { id: "pecan", name: { nl: "Pecannoten", en: "Pecans", de: "Pekannüsse", fr: "Noix de pécan", es: "Nueces pecán", it: "Noci pecan" } },
+  { id: "pecan", name: { nl: "Pecannoten", en: "Pecans", de: "Pekannüsse", fr: "Noix de pécan", es: "Nuez pecana", it: "Noci pecan" } },
   { id: "macadamia", name: { nl: "Macadamianoten", en: "Macadamia nuts", de: "Macadamianüsse", fr: "Noix de macadamia", es: "Nueces de macadamia", it: "Noci macadamia" } },
-  { id: "queensland", name: { nl: "Queenslandnoten", en: "Queensland nuts", de: "Queenslandnüsse", fr: "Noix du Queensland", es: "Nueces de Queensland", it: "Noci di Queensland" } }
+  { id: "Nuts_general", name: { nl: "en alle noten in het algemeen", en: "and all tree nuts in general", de: "und alle Schalenfrüchte im Allgemeinen", fr: "et tous les fruits à coque en général", es: "y a todos los frutos de cáscara en general.", it: "e tutta la frutta a guscio in generale" } }
 ];
 
 export const ALLERGENS = [
@@ -21,7 +21,7 @@ export const ALLERGENS = [
       en: ["Peanuts", "Peanut Oil", "Traces"],
       de: ["Erdnüsse", "Erdnussöl", "Spuren"],
       fr: ["Arachides", "Huile d'arachide", "Traces"],
-      es: ["Cacahuetes", "Aceite de cacahuete", "Trazas"],
+      es: ["Cacahuetes", "Aceite de cacahuete", "Las trazas de cacahuete"],
       it: ["Arachidi", "Olio di arachidi", "Tracce"]
     }
   },
@@ -41,7 +41,7 @@ export const ALLERGENS = [
   },
   {
     id: "treenut",
-    name: { nl: "Noten", en: "Tree Nuts", de: "Schalenfrüchte / Nüsse", fr: "Fruits à coque", es: "Frutos de cáscara", it: "Frutta a guscio", th: "ถั่วเปลือกแข็ง", jp: "ナッツ類", cn: "坚果" },
+    name: { nl: "Noten", en: "Tree Nuts", de: "Schalenfrüchte / Nüsse", fr: "Fruits à coque", es: "Todos los Frutos de cáscara", it: "Frutta a guscio", th: "ถั่วเปลือกแข็ง", jp: "ナッツ類", cn: "坚果" },
     icon: "Nut",
     type: "treenut",
     defaultTags: {
