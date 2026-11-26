@@ -1,0 +1,69 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { siteConfig } from '../config/site';
+---
+
+<BaseLayout
+  title={`Cookie Policy — ${siteConfig.brandName}`}
+  description={`Cookie and local browser storage details for ${siteConfig.brandName}.`}
+  uiLang="en"
+  canonicalPath="/cookies/"
+>
+  <article class="mx-auto max-w-3xl rounded-2xl border border-[#e7e5e0] bg-white p-6 shadow-xs sm:p-10">
+    <h1 class="font-display text-3xl font-bold text-[#18181b]">Cookie Policy</h1>
+    <p class="mt-3 text-[15px] leading-relaxed text-[#57534e]">
+      {siteConfig.brandName} uses minimal browser storage to run the allergy card builder and, with your permission, optional analytics and advertising cookies that allow us to keep every card download 100% free.
+    </p>
+
+    <div class="mt-6 overflow-x-auto">
+      <table class="w-full border-collapse text-left text-sm">
+        <caption class="visually-hidden">Browser storage and cookie categories</caption>
+        <thead>
+          <tr class="border-b border-[#e7e5e0] bg-[#faf9f6]">
+            <th scope="col" class="px-4 py-2.5 font-bold text-[#18181b]">Name / Type</th>
+            <th scope="col" class="px-4 py-2.5 font-bold text-[#18181b]">Category</th>
+            <th scope="col" class="px-4 py-2.5 font-bold text-[#18181b]">Purpose</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-[#e7e5e0]">
+          <tr>
+            <td class="px-4 py-3 font-mono text-xs font-bold">myallergycard_consent_v1</td>
+            <td class="px-4 py-3 font-semibold text-[#1b4d3e]">Essential</td>
+            <td class="px-4 py-3 text-[#57534e]">Remembers your cookie consent preferences in localStorage.</td>
+          </tr>
+          <tr>
+            <td class="px-4 py-3 font-mono text-xs font-bold">myallergycard_saved_cards_v1</td>
+            <td class="px-4 py-3 font-semibold text-[#1b4d3e]">Essential</td>
+            <td class="px-4 py-3 text-[#57534e]">Stores your locally saved allergy card presets on your own device.</td>
+          </tr>
+          <tr>
+            <td class="px-4 py-3 font-mono text-xs font-bold">Google Analytics (GA4)</td>
+            <td class="px-4 py-3 font-semibold text-[#18181b]">Optional (Consent)</td>
+            <td class="px-4 py-3 text-[#57534e]">Measures aggregated page views and popular destination languages.</td>
+          </tr>
+          <tr>
+            <td class="px-4 py-3 font-mono text-xs font-bold">Google AdSense</td>
+            <td class="px-4 py-3 font-semibold text-[#18181b]">Optional (Consent)</td>
+            <td class="px-4 py-3 text-[#57534e]">Displays advertising to fund free access without user fees.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="mt-6">
+      <button
+        type="button"
+        id="cookies-page-manage"
+        class="rounded-xl bg-[#1b4d3e] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#143b2f]"
+      >
+        Manage Cookie Preferences
+      </button>
+    </div>
+  </article>
+
+  <script is:inline>
+    document.getElementById('cookies-page-manage')?.addEventListener('click', function () {
+      window.dispatchEvent(new CustomEvent('open-cookie-settings'));
+    });
+  </script>
+</BaseLayout>

@@ -1,0 +1,212 @@
+---
+import '../styles/global.css';
+import { siteConfig } from '../config/site';
+import { UI_LOCALES, type UiLocaleCode } from '../data/languages';
+import { getUiLocale } from '../data/ui-locales';
+import { CookieConsent } from '../components/CookieConsent';
+
+interface HreflangLink {
+  lang: string;
+  href: string;
+}
+
+interface Props {
+  title: string;
+  description: string;
+  uiLang?: UiLocaleCode;
+  canonicalPath?: string;
+  hreflangs?: HreflangLink[];
+  noindex?: boolean;
+  jsonLd?: Record<string, unknown> | Array<Record<string, unknown>>;
+}
+
+const {
+  title,
+  description,
+  uiLang = 'en',
+  canonicalPath = Astro.url.pathname,
+  hreflangs = [],
+  noindex = false,
+  jsonLd,
+} = Astro.props;
+
+const ui = getUiLocale(uiLang);
+const canonicalUrl = new URL(canonicalPath, siteConfig.domain).toString();
+const ogImageUrl = new URL(siteConfig.defaultOgImage, siteConfig.domain).toString();
+
+const defaultHreflangs: HreflangLink[] =
+  hreflangs.length > 0
+    ? hreflangs
+    : [
+        ...UI_LOCALES.map((code) => ({
+          lang: code,
+          href: new URL(code === 'en' ? '/' : `/${code}/`, siteConfig.domain).toString(),
+        })),
+        { lang: 'x-default', href: new URL('/', siteConfig.domain).toString() },
+      ];
+
+const homePath = uiLang === 'en' ? '/' : `/${uiLang}/`;
+const jsonLdList = Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : [];
+---
+
+<!doctype html>
+<html lang={uiLang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+
+    {defaultHreflangs.map((alt) => (
+      <link rel="alternate" hreflang={alt.lang} href={alt.href} />
+    ))}
+
+    <!-- Open Graph / Twitter -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={siteConfig.brandName} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+
+    <!-- Google Consent Mode v2 (Default Denied before any tags load) -->
+    <script is:inline>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        window.dataLayer.push(arguments);
+      }
+      gtag('consent', 'default', {
+        ad_storage: 'denied',
+        ad_user_data: 'denied',
+        ad_personalization: 'denied',
+        analytics_storage: 'denied',
+        wait_for_update: 500,
+      });
+      try {
+        var saved = localStorage.getItem('myallergycard_consent_v1');
+        if (saved) {
+          var parsed = JSON.parse(saved);
+          gtag('consent', 'update', {
+            analytics_storage: parsed.analytics ? 'granted' : 'denied',
+            ad_storage: parsed.ads ? 'granted' : 'denied',
+            ad_user_data: parsed.ads ? 'granted' : 'denied',
+            ad_personalization: parsed.ads ? 'granted' : 'denied',
+          });
+        }
+      } catch (e) {}
+    </script>
+
+    <!-- Fonts via link preconnect (never CSS @import) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      crossorigin="anonymous"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+    />
+
+    {jsonLdList.map((schema) => (
+      <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+    ))}
+  </head>
+  <body class="bg-[#faf9f6] text-[#18181b]">
+    <a href="#main-content" class="skip-link visually-hidden">
+      {ui.nav.skipToContent}
+    </a>
+
+    <header class="no-print sticky top-0 z-40 border-b border-[#e7e5e0] bg-[#faf9f6]/90 backdrop-blur-md">
+      <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
+        <a href={homePath} class="flex items-center gap-2.5 text-[#18181b] no-underline">
+          <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true" class="shrink-0">
+            <rect width="32" height="32" rx="7" fill="#1b4d3e" />
+            <path d="M8.5 23V9.5L16 17.5L23.5 9.5V23" stroke="#faf9f6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="24.5" cy="7.5" r="2.6" fill="#dc2626" />
+          </svg>
+          <span class="font-display text-lg font-bold tracking-tight sm:text-xl">
+            {siteConfig.brandName}
+          </span>
+        </a>
+
+        <nav aria-label="Primary" class="hidden items-center gap-7 text-[15px] font-medium text-[#57534e] md:flex">
+          <a href={`${homePath}#builder`} class="transition hover:text-[#18181b]">{ui.nav.builder}</a>
+          <a href={`${homePath}#languages`} class="transition hover:text-[#18181b]">{ui.nav.languages}</a>
+          <a href="/about/" class="transition hover:text-[#18181b]">{ui.nav.about}</a>
+        </nav>
+
+        <div class="flex items-center gap-2">
+          <label for="ui-lang-switcher" class="visually-hidden">
+            {ui.nav.uiLanguageLabel}
+          </label>
+          <select
+            id="ui-lang-switcher"
+            aria-label={ui.nav.uiLanguageLabel}
+            class="rounded-lg border border-[#e7e5e0] bg-white px-3 py-1.5 text-sm font-semibold text-[#18181b] transition hover:border-[#d6d3cd]"
+          >
+            {UI_LOCALES.map((code) => (
+              <option value={code} selected={code === uiLang}>
+                {code.toUpperCase()}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+    </header>
+
+    <main id="main-content" tabindex="-1" class="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
+      <slot />
+    </main>
+
+    <footer class="no-print mt-14 border-t border-[#e7e5e0] bg-white">
+      <div class="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+        <div class="flex flex-col justify-between gap-6 md:flex-row md:items-center">
+          <div class="max-w-lg">
+            <div class="font-display text-base font-bold text-[#18181b]">
+              {siteConfig.brandName}
+            </div>
+            <p class="mt-1 text-sm leading-relaxed text-[#57534e]">{ui.footer.mission}</p>
+            <p class="mt-1 text-xs text-[#78716c]">{ui.footer.medicalNotice}</p>
+          </div>
+
+          <nav aria-label="Footer" class="flex flex-wrap items-center gap-4 text-sm font-medium text-[#57534e]">
+            <a href="/about/" class="hover:text-[#18181b]">{ui.footer.about}</a>
+            <a href="/privacy/" class="hover:text-[#18181b]">{ui.footer.privacy}</a>
+            <a href="/cookies/" class="hover:text-[#18181b]">{ui.footer.cookies}</a>
+            <a href="/disclaimer/" class="hover:text-[#18181b]">{ui.footer.disclaimer}</a>
+            <button
+              type="button"
+              id="footer-cookie-settings"
+              class="rounded-lg border border-[#e7e5e0] bg-[#faf9f6] px-3 py-1.5 text-sm font-semibold text-[#18181b] hover:bg-[#f3f1ec]"
+            >
+              {ui.footer.cookieSettings}
+            </button>
+          </nav>
+        </div>
+      </div>
+    </footer>
+
+    <CookieConsent
+      client:idle
+      uiLang={uiLang}
+      ga4Id={siteConfig.monetization.ga4MeasurementId}
+      adsenseId={siteConfig.monetization.adsensePublisherId}
+    />
+
+    <script is:inline>
+      document.getElementById('ui-lang-switcher')?.addEventListener('change', function (e) {
+        var code = e.target && e.target.value ? e.target.value : 'en';
+        window.location.href = code === 'en' ? '/' : '/' + code + '/';
+      });
+      document.getElementById('footer-cookie-settings')?.addEventListener('click', function () {
+        window.dispatchEvent(new CustomEvent('open-cookie-settings'));
+      });
+    </script>
+  </body>
+</html>

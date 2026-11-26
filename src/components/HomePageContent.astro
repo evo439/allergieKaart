@@ -1,0 +1,129 @@
+---
+import { siteConfig } from '../config/site';
+import { CARD_LANGUAGES, type CardLanguageCode, type UiLocaleCode } from '../data/languages';
+import { FEATURED_SEO_ALLERGENS, type AllergenId } from '../data/allergen-meta';
+import { getUiLocale } from '../data/ui-locales';
+import { en as enCardLocale, loadCardLocale } from '../data/card-locales';
+import { CardBuilder } from './CardBuilder';
+import AdSlot from './AdSlot.astro';
+
+interface Props {
+  uiLang: UiLocaleCode;
+  initialTargetLang?: CardLanguageCode;
+  initialAllergens?: AllergenId[];
+}
+
+const { uiLang, initialTargetLang, initialAllergens } = Astro.props;
+const ui = getUiLocale(uiLang);
+const resolvedTargetLang: CardLanguageCode = initialTargetLang || (uiLang === 'nl' ? 'es' : 'ja');
+const [initialTargetLocale, initialUiCardLocale] = await Promise.all([
+  loadCardLocale(resolvedTargetLang),
+  uiLang === 'en' ? Promise.resolve(enCardLocale) : loadCardLocale(uiLang),
+]);
+
+const localizedCardBase = (slug: string) =>
+  uiLang === 'en' ? `/cards/${slug}/` : `/${uiLang}/cards/${slug}/`;
+---
+
+<section class="mx-auto max-w-2xl pt-1 pb-6 text-center">
+  <h1 class="font-display text-3xl font-bold tracking-tight text-[#18181b] sm:text-4xl">
+    {ui.hero.title}
+  </h1>
+  <p class="mx-auto mt-3 max-w-xl text-base leading-relaxed text-[#57534e] sm:text-lg">
+    {ui.hero.subtitle}
+  </p>
+</section>
+
+<div id="builder" class="scroll-mt-20">
+  <CardBuilder
+    client:load
+    uiLang={uiLang}
+    initialTargetLang={resolvedTargetLang}
+    initialAllergens={initialAllergens}
+    initialTargetLocale={initialTargetLocale}
+    initialUiCardLocale={initialUiCardLocale}
+    brandName={siteConfig.brandName}
+  />
+</div>
+
+<AdSlot slotType="leaderboard" />
+
+<!-- How It Works -->
+<section class="my-12 rounded-2xl border border-[#e7e5e0] bg-white p-6 sm:p-8">
+  <h2 class="text-center font-display text-2xl font-bold text-[#18181b]">
+    {ui.sections.howItWorksTitle}
+  </h2>
+  <div class="mt-6 grid grid-cols-1 gap-5 md:grid-cols-3">
+    {ui.sections.howItWorksSteps.map((step) => (
+      <div class="rounded-xl border border-[#e7e5e0] bg-[#faf9f6] p-5">
+        <h3 class="font-display text-base font-bold text-[#1b4d3e]">{step.title}</h3>
+        <p class="mt-2 text-[15px] leading-relaxed text-[#57534e]">{step.desc}</p>
+      </div>
+    ))}
+  </div>
+</section>
+
+<!-- 28 Languages Directory -->
+<section id="languages" class="my-12 scroll-mt-20">
+  <div class="mb-5">
+    <h2 class="font-display text-2xl font-bold text-[#18181b]">
+      {ui.sections.languagesTitle}
+    </h2>
+    <p class="mt-1 text-[15px] text-[#57534e]">{ui.sections.languagesSubtitle}</p>
+  </div>
+  <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-4 md:grid-cols-7">
+    {CARD_LANGUAGES.map((lang) => {
+      const href = lang.popular ? localizedCardBase(lang.slug) : `/cards/${lang.slug}/`;
+      return (
+        <a
+          href={href}
+          class="flex flex-col justify-between rounded-xl border border-[#e7e5e0] bg-white p-3.5 transition hover:border-[#1b4d3e] hover:bg-[#eef5f2]/40"
+        >
+          <span class="text-[11px] font-bold tracking-wider text-[#1b4d3e] uppercase">
+            {lang.countryCode}
+          </span>
+          <span class="mt-1 text-[15px] font-semibold text-[#18181b]">{lang.nameEn}</span>
+          <span class="text-[13px] text-[#57534e]">{lang.nativeName}</span>
+        </a>
+      );
+    })}
+  </div>
+</section>
+
+<!-- Featured Allergens Directory -->
+<section id="allergens" class="my-12 scroll-mt-20">
+  <div class="mb-5">
+    <h2 class="font-display text-2xl font-bold text-[#18181b]">
+      {ui.sections.allergensTitle}
+    </h2>
+    <p class="mt-1 text-[15px] text-[#57534e]">{ui.sections.allergensSubtitle}</p>
+  </div>
+  <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+    {FEATURED_SEO_ALLERGENS.map((item) => (
+      <a
+        href={`/allergens/${item.slug}/`}
+        class="rounded-xl border border-[#e7e5e0] bg-white px-4 py-3.5 text-[15px] font-semibold text-[#18181b] transition hover:border-[#1b4d3e] hover:bg-[#eef5f2]/40"
+      >
+        {enCardLocale.allergens[item.id].name} →
+      </a>
+    ))}
+  </div>
+</section>
+
+<AdSlot slotType="in-article" />
+
+<!-- FAQ Section -->
+<section id="faq" class="my-12 scroll-mt-20 rounded-2xl border border-[#e7e5e0] bg-white p-6 sm:p-8">
+  <h2 class="font-display text-2xl font-bold text-[#18181b]">{ui.sections.faqTitle}</h2>
+  <div class="mt-5 divide-y divide-[#e7e5e0]">
+    {ui.sections.faqs.map((faq) => (
+      <details class="group py-4">
+        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-base font-semibold text-[#18181b] sm:text-[17px]">
+          <span>{faq.q}</span>
+          <span class="shrink-0 text-[#1b4d3e] transition group-open:rotate-45" aria-hidden="true">+</span>
+        </summary>
+        <p class="mt-2.5 text-[15px] leading-relaxed text-[#57534e]">{faq.a}</p>
+      </details>
+    ))}
+  </div>
+</section>

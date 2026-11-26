@@ -1,0 +1,46 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { siteConfig } from '../config/site';
+---
+
+<BaseLayout
+  title={`Privacy Policy — ${siteConfig.brandName}`}
+  description={`How ${siteConfig.brandName} protects your privacy: all allergy card data stays locally inside your browser.`}
+  uiLang="en"
+  canonicalPath="/privacy/"
+>
+  <article class="mx-auto max-w-3xl rounded-2xl border border-[#e7e5e0] bg-white p-6 shadow-xs sm:p-10">
+    <h1 class="font-display text-3xl font-bold text-[#18181b]">Privacy Policy</h1>
+    <p class="mt-2 text-xs font-semibold text-[#78716c]">Effective Date: November 2026</p>
+
+    <div class="mt-6 space-y-5 text-[15px] leading-relaxed text-[#57534e]">
+      <section>
+        <h2 class="font-display text-lg font-bold text-[#18181b]">1. Zero Server Storage of Health Data</h2>
+        <p class="mt-1.5">
+          {siteConfig.brandName} is built with a privacy-first client-side architecture. Your selected allergens, name, emergency contact details, and personal notes are processed entirely inside your web browser. We do not collect, transmit, or store your allergy profile on our servers.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="font-display text-lg font-bold text-[#18181b]">2. Saved Cards &amp; Shareable Links</h2>
+        <p class="mt-1.5">
+          When you save a card preset, it is stored exclusively in your device’s <code>localStorage</code>. Shareable links and QR codes encode your card configuration inside the URL hash fragment (<code>#card=...</code>), which browsers do not send in HTTP requests to servers.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="font-display text-lg font-bold text-[#18181b]">3. Analytics &amp; Advertising (Consent-Gated)</h2>
+        <p class="mt-1.5">
+          To keep {siteConfig.brandName} 100% free forever without charging for life-saving allergy cards, we integrate optional Google Analytics and Google AdSense using Google Consent Mode v2. Non-essential cookies and trackers remain denied by default until you explicitly grant consent via our cookie banner or settings dialog.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="font-display text-lg font-bold text-[#18181b]">4. Your GDPR Rights</h2>
+        <p class="mt-1.5">
+          You may withdraw consent at any time using the <strong>Cookie Settings</strong> button in the footer, clear your saved cards directly in the builder or browser settings, or contact us at <a href={`mailto:${siteConfig.contactEmail}`} class="font-semibold text-[#1b4d3e] underline">{siteConfig.contactEmail}</a>.
+        </p>
+      </section>
+    </div>
+  </article>
+</BaseLayout>

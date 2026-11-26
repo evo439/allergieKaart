@@ -1,0 +1,29 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getUiLocale } from '../data/ui-locales';
+import { DigitalCardView } from '../components/DigitalCardView';
+import { siteConfig } from '../config/site';
+
+const ui = getUiLocale('en');
+---
+
+<BaseLayout
+  title={ui.meta.cardPageTitle}
+  description="Full-screen digital food allergy emergency card view."
+  uiLang="en"
+  canonicalPath="/card/"
+  noindex={true}
+>
+  <section class="py-4">
+    <div class="mb-4 text-center">
+      <span class="inline-flex items-center rounded-full bg-[#eef5f2] px-3 py-1 text-xs font-semibold text-[#1b4d3e]">
+        {ui.digitalView.badge}
+      </span>
+      <h1 class="mt-2 font-display text-2xl font-bold text-[#18181b]">
+        {siteConfig.brandName} Digital Card
+      </h1>
+    </div>
+
+    <DigitalCardView client:load uiLang="en" brandName={siteConfig.brandName} />
+  </section>
+</BaseLayout>

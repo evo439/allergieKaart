@@ -1,0 +1,36 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { siteConfig } from '../config/site';
+---
+
+<BaseLayout
+  title={`About & Our Free-Forever Mission — ${siteConfig.brandName}`}
+  description={`Why ${siteConfig.brandName} keeps life-saving multi-language allergy cards 100% free forever.`}
+  uiLang="en"
+  canonicalPath="/about/"
+>
+  <article class="mx-auto max-w-3xl rounded-2xl border border-[#e7e5e0] bg-white p-6 shadow-xs sm:p-10">
+    <h1 class="font-display text-3xl font-bold text-[#18181b]">
+      Why {siteConfig.brandName} Is 100% Free Forever
+    </h1>
+    <div class="mt-6 space-y-4 text-[15px] leading-relaxed text-[#57534e]">
+      <p>
+        Charging people money for a card that can prevent an anaphylactic reaction is wrong. Anyone traveling abroad with food allergies or celiac disease should be able to communicate clearly with restaurant kitchens without hitting paywalls, subscriptions, or watermarks.
+      </p>
+      <p>
+        <strong class="text-[#18181b]">How we sustain the platform:</strong> {siteConfig.brandName} is built as an ultra-fast static web app that runs directly in your browser. Instead of charging users, we support hosting and maintenance through non-intrusive, consent-respecting advertising placed cleanly outside your printable cards.
+      </p>
+      <p>
+        <strong class="text-[#18181b]">Privacy by design:</strong> Because everything runs client-side, your allergy profile, name, and emergency phone numbers never touch a database.
+      </p>
+      <div class="pt-3">
+        <a
+          href="/#builder"
+          class="inline-flex rounded-xl bg-[#1b4d3e] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#143b2f]"
+        >
+          Create Your Free Allergy Card →
+        </a>
+      </div>
+    </div>
+  </article>
+</BaseLayout>

@@ -1,0 +1,119 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { CardBuilder } from '../../../components/CardBuilder';
+import AdSlot from '../../../components/AdSlot.astro';
+import { siteConfig } from '../../../config/site';
+import {
+  CARD_LANGUAGES,
+  UI_LOCALES,
+  type CardLanguage,
+  type UiLocaleCode,
+} from '../../../data/languages';
+import { getUiLocale } from '../../../data/ui-locales';
+import { loadCardLocale } from '../../../data/card-locales';
+import { DESTINATION_TIPS } from '../../../data/destination-tips';
+
+export function getStaticPaths() {
+  const topLangs = CARD_LANGUAGES.filter((l) => l.popular);
+  const paths: Array<{
+    params: { lang: UiLocaleCode; slug: string };
+    props: { uiLang: UiLocaleCode; cardLang: CardLanguage };
+  }> = [];
+
+  for (const uiLang of UI_LOCALES) {
+    if (uiLang === 'en') continue;
+    for (const cardLang of topLangs) {
+      paths.push({
+        params: { lang: uiLang, slug: cardLang.slug },
+        props: { uiLang, cardLang },
+      });
+    }
+  }
+  return paths;
+}
+
+interface Props {
+  uiLang: UiLocaleCode;
+  cardLang: CardLanguage;
+}
+
+const { uiLang, cardLang } = Astro.props;
+const ui = getUiLocale(uiLang);
+const tips = DESTINATION_TIPS[cardLang.code];
+const [initialTargetLocale, initialUiCardLocale] = await Promise.all([
+  loadCardLocale(cardLang.code),
+  loadCardLocale(uiLang),
+]);
+
+const localizedPrefix: Record<Exclude<UiLocaleCode, 'en'>, { title: string; desc: string }> = {
+  nl: {
+    title: `Gratis Allergiekaart ${cardLang.nameEn} (${cardLang.nativeName}) — PDF & QR | ${siteConfig.brandName}`,
+    desc: `Maak gratis een printbare allergiekaart in het ${cardLang.nativeName} (${cardLang.nameEn}). Direct klaar met keukenregels, tweetalige weergave en QR-code.`,
+  },
+  de: {
+    title: `Kostenlose Allergiekarte ${cardLang.nameEn} (${cardLang.nativeName}) — PDF & QR | ${siteConfig.brandName}`,
+    desc: `Erstellen Sie kostenlos Ihre Allergiekarte auf ${cardLang.nativeName} (${cardLang.nameEn}) als Scheckkarten-PDF, A6-Küchenkarte oder Handy-PNG.`,
+  },
+  fr: {
+    title: `Carte d’Allergie Gratuite ${cardLang.nameEn} (${cardLang.nativeName}) — PDF & QR | ${siteConfig.brandName}`,
+    desc: `Créez gratuitement votre carte d’allergie alimentaire en ${cardLang.nativeName} (${cardLang.nameEn}). Format portefeuille PDF, A6 ou image mobile.`,
+  },
+  es: {
+    title: `Tarjeta de Alergia Gratis ${cardLang.nameEn} (${cardLang.nativeName}) — PDF y QR | ${siteConfig.brandName}`,
+    desc: `Crea gratis tu tarjeta de alergia en ${cardLang.nativeName} (${cardLang.nameEn}) con traducciones culinarias y reglas de cocina.`,
+  },
+  it: {
+    title: `Scheda Allergie Gratuita ${cardLang.nameEn} (${cardLang.nativeName}) — PDF e QR | ${siteConfig.brandName}`,
+    desc: `Crea gratis la tua scheda allergie in ${cardLang.nativeName} (${cardLang.nameEn}) con regole di cucina e formato PDF tascabile.`,
+  },
+};
+
+const copy = localizedPrefix[uiLang as Exclude<UiLocaleCode, 'en'>];
+const canonicalPath = `/${uiLang}/cards/${cardLang.slug}/`;
+const hreflangs = [
+  { lang: 'en', href: new URL(`/cards/${cardLang.slug}/`, siteConfig.domain).toString() },
+  ...UI_LOCALES.filter((u) => u !== 'en').map((u) => ({
+    lang: u,
+    href: new URL(`/${u}/cards/${cardLang.slug}/`, siteConfig.domain).toString(),
+  })),
+  { lang: 'x-default', href: new URL(`/cards/${cardLang.slug}/`, siteConfig.domain).toString() },
+];
+---
+
+<BaseLayout
+  title={copy.title}
+  description={copy.desc}
+  uiLang={uiLang}
+  canonicalPath={canonicalPath}
+  hreflangs={hreflangs}
+>
+  <section class="mx-auto max-w-2xl pb-6 text-center">
+    <h1 class="font-display text-3xl font-bold tracking-tight text-[#18181b] sm:text-4xl">
+      {copy.title.split(' | ')[0]}
+    </h1>
+    <p class="mx-auto mt-2.5 max-w-xl text-base leading-relaxed text-[#57534e] sm:text-lg">
+      {copy.desc}
+    </p>
+  </section>
+
+  <div id="builder">
+    <CardBuilder
+      client:load
+      uiLang={uiLang}
+      initialTargetLang={cardLang.code}
+      initialTargetLocale={initialTargetLocale}
+      initialUiCardLocale={initialUiCardLocale}
+      brandName={siteConfig.brandName}
+    />
+  </div>
+
+  <AdSlot slotType="leaderboard" />
+
+  <section class="my-8 rounded-2xl border border-[#e7e5e0] bg-white p-6 shadow-xs sm:p-8">
+    <h2 class="font-display text-xl font-bold text-[#18181b]">
+      {cardLang.nativeName} ({cardLang.nameEn}) — Dining Notes
+    </h2>
+    <p class="mt-2 text-[15px] text-[#57534e]">{tips.regionSummary}</p>
+    <p class="mt-2 text-[15px] font-semibold text-[#1b4d3e]">{tips.diningTip}</p>
+  </section>
+</BaseLayout>

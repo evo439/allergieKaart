@@ -1,0 +1,125 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { CardBuilder } from '../../components/CardBuilder';
+import AdSlot from '../../components/AdSlot.astro';
+import { siteConfig } from '../../config/site';
+import { CARD_LANGUAGES, type CardLanguage } from '../../data/languages';
+import { DESTINATION_TIPS } from '../../data/destination-tips';
+import { UI_LOCALES } from '../../data/languages';
+import { loadCardLocale } from '../../data/card-locales';
+
+export function getStaticPaths() {
+  return CARD_LANGUAGES.map((lang) => ({
+    params: { slug: lang.slug },
+    props: { cardLang: lang },
+  }));
+}
+
+interface Props {
+  cardLang: CardLanguage;
+}
+
+const { cardLang } = Astro.props;
+const tips = DESTINATION_TIPS[cardLang.code];
+const initialTargetLocale = await loadCardLocale(cardLang.code);
+
+const title = `Free ${cardLang.nameEn} (${cardLang.nativeName}) Allergy Card — PDF & QR | ${siteConfig.brandName}`;
+const description = `Create a free, printable ${cardLang.nameEn} (${cardLang.nativeName}) food allergy card in seconds. Includes verified culinary translations, hidden allergen warnings, bilingual verification, and wallet PDF.`;
+const canonicalPath = `/cards/${cardLang.slug}/`;
+
+const hreflangs = cardLang.popular
+  ? [
+      { lang: 'en', href: new URL(canonicalPath, siteConfig.domain).toString() },
+      ...UI_LOCALES.filter((u) => u !== 'en').map((u) => ({
+        lang: u,
+        href: new URL(`/${u}/cards/${cardLang.slug}/`, siteConfig.domain).toString(),
+      })),
+      { lang: 'x-default', href: new URL(canonicalPath, siteConfig.domain).toString() },
+    ]
+  : [{ lang: 'en', href: new URL(canonicalPath, siteConfig.domain).toString() }];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: siteConfig.domain },
+      { '@type': 'ListItem', position: 2, name: `${cardLang.nameEn} Allergy Card`, item: new URL(canonicalPath, siteConfig.domain).toString() },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: `${cardLang.nameEn} Allergy Card Generator — ${siteConfig.brandName}`,
+    url: new URL(canonicalPath, siteConfig.domain).toString(),
+    applicationCategory: 'HealthApplication',
+    isAccessibleForFree: true,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  },
+];
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  uiLang="en"
+  canonicalPath={canonicalPath}
+  hreflangs={hreflangs}
+  jsonLd={jsonLd}
+>
+  <nav aria-label="Breadcrumb" class="mb-4 text-xs font-medium text-[#78716c]">
+    <a href="/" class="hover:text-[#1b4d3e]">Home</a>
+    <span class="mx-1.5">/</span>
+    <span class="text-[#18181b]">{cardLang.nameEn} Allergy Card</span>
+  </nav>
+
+  <section class="mx-auto max-w-2xl pb-6 text-center">
+    <h1 class="font-display text-3xl font-bold tracking-tight text-[#18181b] sm:text-4xl">
+      Free {cardLang.nameEn} ({cardLang.nativeName}) Food Allergy Card
+    </h1>
+    <p class="mx-auto mt-2.5 max-w-xl text-base leading-relaxed text-[#57534e] sm:text-lg">
+      {tips.regionSummary}
+    </p>
+  </section>
+
+  <div id="builder">
+    <CardBuilder
+      client:load
+      uiLang="en"
+      initialTargetLang={cardLang.code}
+      initialTargetLocale={initialTargetLocale}
+      brandName={siteConfig.brandName}
+    />
+  </div>
+
+  <AdSlot slotType="leaderboard" />
+
+  <section class="my-8 grid grid-cols-1 gap-6 rounded-2xl border border-[#e7e5e0] bg-white p-6 shadow-xs md:grid-cols-2 sm:p-8">
+    <div>
+      <h2 class="font-display text-xl font-bold text-[#18181b]">
+        Common Hidden Allergens in {cardLang.nameEn}-Speaking Kitchens
+      </h2>
+      <ul class="mt-4 space-y-2.5 text-[15px] text-[#57534e]">
+        {tips.hiddenAllergens.map((item) => (
+          <li class="flex items-start gap-2">
+            <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#991b1b]" aria-hidden="true"></span>
+            <span>{item}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <div class="rounded-xl border border-[#e7e5e0] bg-[#eef5f2]/70 p-5">
+      <h2 class="font-display text-lg font-bold text-[#143b2f]">
+        Safe Dining Tip for Travelers
+      </h2>
+      <p class="mt-2 text-[15px] leading-relaxed text-[#18181b]">{tips.diningTip}</p>
+      <a
+        href="/"
+        class="mt-4 inline-flex text-sm font-semibold text-[#1b4d3e] underline hover:text-[#143b2f]"
+      >
+        Explore all 28 supported languages →
+      </a>
+    </div>
+  </section>
+</BaseLayout>

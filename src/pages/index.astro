@@ -1,0 +1,49 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import HomePageContent from '../components/HomePageContent.astro';
+import { siteConfig } from '../config/site';
+import { getUiLocale } from '../data/ui-locales';
+
+const uiLang = 'en';
+const ui = getUiLocale(uiLang);
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: `${siteConfig.brandName} Allergy Card Builder`,
+    url: siteConfig.domain,
+    applicationCategory: 'HealthApplication',
+    operatingSystem: 'Any',
+    isAccessibleForFree: true,
+    offers: {
+      '@type': 'Offer',
+      price: '0',
+      priceCurrency: 'USD',
+    },
+    description: ui.meta.homeDescription,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: ui.sections.faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: f.a,
+      },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title={ui.meta.homeTitle}
+  description={ui.meta.homeDescription}
+  uiLang={uiLang}
+  canonicalPath="/"
+  jsonLd={jsonLd}
+>
+  <HomePageContent uiLang={uiLang} />
+</BaseLayout>

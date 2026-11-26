@@ -1,0 +1,55 @@
+---
+import { siteConfig } from '../config/site';
+
+interface Props {
+  slotType: 'leaderboard' | 'rectangle' | 'in-article';
+  label?: string;
+}
+
+const { slotType, label = 'Advertisement' } = Astro.props;
+const publisherId = siteConfig.monetization.adsensePublisherId;
+const slotId =
+  slotType === 'leaderboard'
+    ? siteConfig.monetization.slots.leaderboard
+    : slotType === 'rectangle'
+    ? siteConfig.monetization.slots.rectangle
+    : siteConfig.monetization.slots.inArticle;
+
+const showRealAd = Boolean(publisherId && slotId);
+const showPlaceholder = !showRealAd && siteConfig.monetization.showAdPlaceholders;
+
+const minHeightClass = slotType === 'leaderboard' ? 'min-h-[100px]' : 'min-h-[250px]';
+---
+
+{(showRealAd || showPlaceholder) && (
+  <aside
+    aria-label={label}
+    class={`ad-slot-container no-print my-8 flex w-full flex-col items-center justify-center overflow-hidden rounded-2xl border border-[#e7e5e0] bg-[#f3f1ec]/70 px-4 py-3 ${minHeightClass}`}
+  >
+    <span class="mb-1 text-[10px] font-semibold tracking-widest text-[#78716c] uppercase">
+      {label}
+    </span>
+
+    {showRealAd ? (
+      <ins
+        class="adsbygoogle block w-full"
+        style={slotType === 'leaderboard' ? 'display:block;min-height:90px;' : 'display:block;min-height:220px;'}
+        data-ad-client={publisherId}
+        data-ad-slot={slotId}
+        data-ad-format="auto"
+        data-full-width-responsive="true"
+      />
+    ) : (
+      <div class="text-center text-xs text-[#57534e]">
+        <p class="font-medium">
+          {slotType === 'leaderboard'
+            ? 'CLS-Safe Ad Slot (728×90 Leaderboard / Mobile Banner)'
+            : 'CLS-Safe Ad Slot (Responsive In-Article / Rectangle)'}
+        </p>
+        <p class="mt-0.5 text-[11px] text-[#78716c]">
+          Keeps {siteConfig.brandName}.org 100% free forever — configure PUBLIC_ADSENSE_ID to activate
+        </p>
+      </div>
+    )}
+  </aside>
+)}
