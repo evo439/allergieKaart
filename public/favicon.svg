@@ -1,5 +1,21 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
-  <rect width="32" height="32" rx="7" fill="#1b4d3e"/>
-  <path d="M8.5 23V9.5L16 17.5L23.5 9.5V23" stroke="#faf9f6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="24.5" cy="7.5" r="2.6" fill="#dc2626"/>
+  <defs>
+    <linearGradient id="mac-bg" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1f5a48"/>
+      <stop offset="100%" stop-color="#143b2f"/>
+    </linearGradient>
+    <clipPath id="mac-card-clip">
+      <rect x="4.5" y="7.5" width="23" height="17" rx="3.2"/>
+    </clipPath>
+  </defs>
+  <rect width="32" height="32" rx="8" fill="url(#mac-bg)"/>
+  <g clip-path="url(#mac-card-clip)">
+    <rect x="4.5" y="7.5" width="23" height="17" fill="#faf9f6"/>
+    <rect x="4.5" y="7.5" width="23" height="4.8" fill="#b91c1c"/>
+  </g>
+  <rect x="4.5" y="7.5" width="23" height="17" rx="3.2" stroke="#ffffff" stroke-opacity="0.22" stroke-width="0.75"/>
+  <rect x="8.2" y="16.8" width="6.2" height="2" rx="1" fill="#1b4d3e"/>
+  <rect x="10.3" y="14.7" width="2" height="6.2" rx="1" fill="#1b4d3e"/>
+  <rect x="16.8" y="15.3" width="7.4" height="2" rx="1" fill="#18181b"/>
+  <rect x="16.8" y="18.7" width="5.2" height="1.8" rx="0.9" fill="#a8a29e"/>
 </svg>

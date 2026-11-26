@@ -1,0 +1,6 @@
+name = "myallergycard-translate"
+main = "index.js"
+compatibility_date = "2026-01-01"
+
+# Set your secret once after deploying:
+#   npx wrangler secret put DEEPL_API_KEY

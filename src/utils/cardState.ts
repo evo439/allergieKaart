@@ -21,6 +21,7 @@ export interface CardConfig {
   severity: SeverityLevel;
   allergens: AllergenId[];
   treeNuts: TreeNutId[];
+  customNuts: string[];
   showTreeNutDetails: boolean;
   peanutItems: number[];
   showPeanutDetails: boolean;
@@ -28,6 +29,7 @@ export interface CardConfig {
   kitchenRules: KitchenRuleId[];
   customTags: string[];
   emergencyInfo: string;
+  epipenInfo: string;
   personalNote: string;
 }
 
@@ -48,8 +50,9 @@ export function createDefaultCardConfig(overrides?: Partial<CardConfig>): CardCo
     includeQr: false,
     userName: '',
     severity: 'anaphylaxis',
-    allergens: ['peanut'],
+    allergens: [],
     treeNuts: [...TREE_NUT_IDS],
+    customNuts: [],
     showTreeNutDetails: false,
     peanutItems: [...DEFAULT_PEANUT_ITEM_INDICES],
     showPeanutDetails: false,
@@ -57,6 +60,7 @@ export function createDefaultCardConfig(overrides?: Partial<CardConfig>): CardCo
     kitchenRules: ['clean_surfaces', 'separate_utensils', 'separate_oil', 'check_sauces'],
     customTags: [],
     emergencyInfo: '',
+    epipenInfo: '',
     personalNote: '',
     ...overrides,
   };
@@ -95,6 +99,7 @@ export function encodeCardState(config: CardConfig): string {
     s: config.severity,
     a: config.allergens,
     n: config.allergens.includes('treenut') ? config.treeNuts : undefined,
+    cn: config.allergens.includes('treenut') && config.customNuts.length ? config.customNuts : undefined,
     nt: config.showTreeNutDetails ? 1 : undefined,
     pt: config.showPeanutDetails ? 1 : undefined,
     pi: config.showPeanutDetails ? config.peanutItems : undefined,
@@ -102,6 +107,7 @@ export function encodeCardState(config: CardConfig): string {
     k: config.kitchenRules,
     c: config.customTags.length ? config.customTags : undefined,
     e: config.emergencyInfo || undefined,
+    ep: config.epipenInfo || undefined,
     p: config.personalNote || undefined,
   };
   return toBase64Url(JSON.stringify(compact));
@@ -148,6 +154,10 @@ export function decodeCardState(input: string): CardConfig | null {
         )
       : ['clean_surfaces', 'separate_utensils', 'separate_oil', 'check_sauces'];
 
+    const customNuts: string[] = Array.isArray(parsed.cn)
+      ? parsed.cn.filter((x: unknown): x is string => typeof x === 'string' && x.trim().length > 0).slice(0, 12)
+      : [];
+
     const customTags: string[] = Array.isArray(parsed.c)
       ? parsed.c.filter((x: unknown): x is string => typeof x === 'string' && x.trim().length > 0).slice(0, 16)
       : [];
@@ -159,8 +169,9 @@ export function decodeCardState(input: string): CardConfig | null {
       includeQr: parsed.q === 1 || parsed.q === true,
       userName: typeof parsed.u === 'string' ? parsed.u.slice(0, 60) : '',
       severity: validSev,
-      allergens: allergens.length ? allergens : ['peanut'],
+      allergens,
       treeNuts: treeNuts.length ? treeNuts : ['walnut'],
+      customNuts,
       showTreeNutDetails: parsed.nt === 1 || parsed.nt === true,
       peanutItems: peanutItems.length ? peanutItems : [0],
       showPeanutDetails: parsed.pt === 1 || parsed.pt === true,
@@ -168,6 +179,7 @@ export function decodeCardState(input: string): CardConfig | null {
       kitchenRules,
       customTags,
       emergencyInfo: typeof parsed.e === 'string' ? parsed.e.slice(0, 140) : '',
+      epipenInfo: typeof parsed.ep === 'string' ? parsed.ep.slice(0, 140) : '',
       personalNote: typeof parsed.p === 'string' ? parsed.p.slice(0, 260) : '',
     };
   } catch {

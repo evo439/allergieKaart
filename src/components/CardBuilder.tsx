@@ -53,7 +53,9 @@ import {
 } from '../utils/exportCard';
 import { CardRenderer } from './CardRenderer';
 import { CardPreviewDialog } from './CardPreviewDialog';
+import { AutoTranslateWarningDialog } from './AutoTranslateWarningDialog';
 import { ExportDialog, type ExportActionType } from './ExportDialog';
+import { translateCustomTerm } from '../utils/translate';
 import { AllergenVectorIcon, KitchenRuleVectorIcon } from './icons/AllergenIcons';
 
 interface CardBuilderProps {
@@ -150,7 +152,7 @@ export function CardBuilder({
     createDefaultCardConfig({
       targetLang: resolvedInitialTargetLang,
       referenceLang: uiLang,
-      allergens: initialAllergens && initialAllergens.length ? initialAllergens : ['peanut'],
+      allergens: initialAllergens && initialAllergens.length ? initialAllergens : [],
     })
   );
 
@@ -166,6 +168,16 @@ export function CardBuilder({
 
   const [searchQuery, setSearchQuery] = useState('');
   const [customItemInput, setCustomItemInput] = useState('');
+  const [customNutInput, setCustomNutInput] = useState('');
+  const [autoTranslate, setAutoTranslate] = useState(false);
+  const [isAutoTranslateWarningOpen, setIsAutoTranslateWarningOpen] = useState(false);
+  const [pendingTranslateField, setPendingTranslateField] = useState<
+    'epipenInfo' | 'personalNote' | null
+  >(null);
+  const [translatingField, setTranslatingField] = useState<
+    'epipenInfo' | 'personalNote' | null
+  >(null);
+  const [isTranslatingCustom, setIsTranslatingCustom] = useState(false);
   const [presetName, setPresetName] = useState('');
   const [savedCards, setSavedCards] = useState<SavedCardPreset[]>([]);
   const [previewFormat, setPreviewFormat] = useState<PreviewFormat>('wallet');
@@ -220,7 +232,6 @@ export function CardBuilder({
     setConfig((prev) => {
       const exists = prev.allergens.includes(id);
       if (exists) {
-        if (prev.allergens.length === 1) return prev;
         return { ...prev, allergens: prev.allergens.filter((a) => a !== id) };
       }
       return { ...prev, allergens: [...prev.allergens, id] };
@@ -269,24 +280,103 @@ export function CardBuilder({
     });
   };
 
-  const handleAddCustomTag = (e?: React.FormEvent) => {
+  const handleToggleAutoTranslate = (checked: boolean) => {
+    if (checked) {
+      setPendingTranslateField(null);
+      setIsAutoTranslateWarningOpen(true);
+    } else {
+      setAutoTranslate(false);
+    }
+  };
+
+  const runFieldTranslation = async (field: 'epipenInfo' | 'personalNote') => {
+    const raw = config[field].trim();
+    if (!raw || translatingField) return;
+    setTranslatingField(field);
+    try {
+      const res = await translateCustomTerm(raw, uiLang, config.targetLang);
+      if (res.text) {
+        setConfig((prev) => ({ ...prev, [field]: res.text }));
+        announce(`${res.text}`);
+      }
+    } finally {
+      setTranslatingField(null);
+    }
+  };
+
+  const handleTranslateFieldClick = (field: 'epipenInfo' | 'personalNote') => {
+    if (!config[field].trim() || translatingField) return;
+    if (!autoTranslate) {
+      setPendingTranslateField(field);
+      setIsAutoTranslateWarningOpen(true);
+      return;
+    }
+    void runFieldTranslation(field);
+  };
+
+  const handleAddCustomTag = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
     const cleaned = customItemInput.trim();
-    if (!cleaned) return;
-    setConfig((prev) =>
-      prev.customTags.includes(cleaned)
-        ? prev
-        : { ...prev, customTags: [...prev.customTags, cleaned] }
-    );
+    if (!cleaned || isTranslatingCustom) return;
     setCustomItemInput('');
-    announce(`${cleaned} added`);
+
+    let finalValue = cleaned;
+    if (autoTranslate) {
+      setIsTranslatingCustom(true);
+      try {
+        const res = await translateCustomTerm(cleaned, uiLang, config.targetLang);
+        finalValue = res.text || cleaned;
+      } finally {
+        setIsTranslatingCustom(false);
+      }
+    }
+
+    setConfig((prev) =>
+      prev.customTags.includes(finalValue)
+        ? prev
+        : { ...prev, customTags: [...prev.customTags, finalValue] }
+    );
+    announce(`${finalValue} added`);
+  };
+
+  const handleAddCustomNut = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    const cleaned = customNutInput.trim();
+    if (!cleaned || isTranslatingCustom) return;
+    setCustomNutInput('');
+
+    let finalValue = cleaned;
+    if (autoTranslate) {
+      setIsTranslatingCustom(true);
+      try {
+        const res = await translateCustomTerm(cleaned, uiLang, config.targetLang);
+        finalValue = res.text || cleaned;
+      } finally {
+        setIsTranslatingCustom(false);
+      }
+    }
+
+    setConfig((prev) =>
+      prev.customNuts.includes(finalValue)
+        ? prev
+        : { ...prev, customNuts: [...prev.customNuts, finalValue] }
+    );
+    announce(`${finalValue} added`);
   };
 
   const handleCustomKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter') {
       e.preventDefault();
       if (e.nativeEvent.isComposing || e.keyCode === 229) return;
-      handleAddCustomTag();
+      void handleAddCustomTag();
+    }
+  };
+
+  const handleCustomNutKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      if (e.nativeEvent.isComposing || e.keyCode === 229) return;
+      void handleAddCustomNut();
     }
   };
 
@@ -672,28 +762,51 @@ export function CardBuilder({
             {(showCustomInput || config.customTags.length > 0) && (
               <div className="mt-3.5 rounded-xl border border-[#e7e5e0] bg-[#faf9f6] p-3.5">
                 {showCustomInput && (
-                  <form onSubmit={handleAddCustomTag} className="flex gap-2">
-                    <label htmlFor={`${baseId}-custom-item`} className="visually-hidden">
-                      {ui.builder.customItemLabel}
-                    </label>
-                    <input
-                      id={`${baseId}-custom-item`}
-                      type="text"
-                      maxLength={60}
-                      value={customItemInput}
-                      onChange={(e) => setCustomItemInput(e.target.value)}
-                      onKeyDown={handleCustomKeyDown}
-                      placeholder={ui.builder.customItemPlaceholder}
-                      className="flex-1 rounded-lg border border-[#e7e5e0] bg-white px-3.5 py-2 text-[15px] text-[#18181b] focus:border-[#1b4d3e]"
-                    />
-                    <button
-                      type="submit"
-                      className="inline-flex items-center gap-1 rounded-lg bg-[#1b4d3e] px-4 py-2 text-sm font-semibold text-white hover:bg-[#143b2f]"
+                  <div>
+                    <form onSubmit={handleAddCustomTag} className="flex gap-2">
+                      <label htmlFor={`${baseId}-custom-item`} className="visually-hidden">
+                        {ui.builder.customItemLabel}
+                      </label>
+                      <input
+                        id={`${baseId}-custom-item`}
+                        type="text"
+                        maxLength={60}
+                        value={customItemInput}
+                        onChange={(e) => setCustomItemInput(e.target.value)}
+                        onKeyDown={handleCustomKeyDown}
+                        placeholder={ui.builder.customItemPlaceholder}
+                        className="flex-1 rounded-lg border border-[#e7e5e0] bg-white px-3.5 py-2 text-[15px] text-[#18181b] focus:border-[#1b4d3e]"
+                      />
+                      <button
+                        type="submit"
+                        disabled={isTranslatingCustom}
+                        className="inline-flex items-center gap-1 rounded-lg bg-[#1b4d3e] px-4 py-2 text-sm font-semibold text-white hover:bg-[#143b2f] disabled:opacity-60"
+                      >
+                        <Plus size={15} aria-hidden="true" />
+                        {isTranslatingCustom ? ui.builder.translatingLabel : ui.builder.addBtn}
+                      </button>
+                    </form>
+
+                    <label
+                      htmlFor={`${baseId}-auto-translate-custom`}
+                      className="brand-checkbox-wrap mt-2.5 inline-flex cursor-pointer items-center gap-2 text-[13px] font-medium text-[#57534e]"
                     >
-                      <Plus size={15} aria-hidden="true" />
-                      {ui.builder.addBtn}
-                    </button>
-                  </form>
+                      <input
+                        id={`${baseId}-auto-translate-custom`}
+                        type="checkbox"
+                        checked={autoTranslate}
+                        onChange={(e) => handleToggleAutoTranslate(e.target.checked)}
+                        className="fallback-checkbox h-4 w-4 rounded"
+                      />
+                      <Languages size={14} className="text-[#1b4d3e]" aria-hidden="true" />
+                      <span>{ui.builder.autoTranslateLabel}</span>
+                    </label>
+                    {autoTranslate && (
+                      <p className="mt-1.5 text-xs leading-relaxed text-[#78716c]">
+                        {ui.builder.autoTranslateLangNote}
+                      </p>
+                    )}
+                  </div>
                 )}
 
                 {config.customTags.length > 0 && (
@@ -812,25 +925,101 @@ export function CardBuilder({
                     </div>
 
                     {config.showTreeNutDetails && (
-                      <div className="mt-2.5 grid grid-cols-2 gap-2 pl-6 sm:grid-cols-3">
-                        {TREE_NUT_IDS.map((nutId) => {
-                          const checked = config.treeNuts.includes(nutId);
-                          const label = uiCardLocale.treeNuts[nutId] || nutId;
-                          return (
-                            <label
-                              key={nutId}
-                              className="brand-checkbox-wrap flex cursor-pointer items-center gap-2 rounded-lg border border-[#e7e5e0] bg-white px-3 py-2 text-[13px] font-medium text-[#18181b]"
-                            >
-                              <input
-                                type="checkbox"
-                                checked={checked}
-                                onChange={() => toggleTreeNut(nutId)}
-                                className="fallback-checkbox h-4 w-4 rounded"
-                              />
-                              <span className="truncate">{label}</span>
+                      <div className="mt-2.5 space-y-3 pl-6">
+                        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                          {TREE_NUT_IDS.map((nutId) => {
+                            const checked = config.treeNuts.includes(nutId);
+                            const label = uiCardLocale.treeNuts[nutId] || nutId;
+                            return (
+                              <label
+                                key={nutId}
+                                className="brand-checkbox-wrap flex cursor-pointer items-center gap-2 rounded-lg border border-[#e7e5e0] bg-white px-3 py-2 text-[13px] font-medium text-[#18181b]"
+                              >
+                                <input
+                                  type="checkbox"
+                                  checked={checked}
+                                  onChange={() => toggleTreeNut(nutId)}
+                                  className="fallback-checkbox h-4 w-4 rounded"
+                                />
+                                <span className="truncate">{label}</span>
+                              </label>
+                            );
+                          })}
+                        </div>
+
+                        {/* Add Custom Nut + Auto-Translate Checkbox */}
+                        <div className="rounded-lg border border-[#e7e5e0] bg-white p-3">
+                          <div className="flex gap-2">
+                            <label htmlFor={`${baseId}-custom-nut`} className="visually-hidden">
+                              {ui.builder.addCustomNutPlaceholder}
                             </label>
-                          );
-                        })}
+                            <input
+                              id={`${baseId}-custom-nut`}
+                              type="text"
+                              maxLength={60}
+                              value={customNutInput}
+                              onChange={(e) => setCustomNutInput(e.target.value)}
+                              onKeyDown={handleCustomNutKeyDown}
+                              placeholder={ui.builder.addCustomNutPlaceholder}
+                              className="min-w-0 flex-1 rounded-lg border border-[#e7e5e0] bg-[#faf9f6] px-3 py-1.5 text-sm text-[#18181b] focus:border-[#1b4d3e] focus:bg-white"
+                            />
+                            <button
+                              type="button"
+                              disabled={isTranslatingCustom}
+                              onClick={() => void handleAddCustomNut()}
+                              className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-[#1b4d3e] px-3.5 py-1.5 text-sm font-semibold text-white transition hover:bg-[#143b2f] disabled:opacity-60"
+                            >
+                              <Plus size={14} aria-hidden="true" />
+                              {isTranslatingCustom ? ui.builder.translatingLabel : ui.builder.addBtn}
+                            </button>
+                          </div>
+
+                          <label
+                            htmlFor={`${baseId}-auto-translate-nut`}
+                            className="brand-checkbox-wrap mt-2 inline-flex cursor-pointer items-center gap-2 text-[13px] font-medium text-[#57534e]"
+                          >
+                            <input
+                              id={`${baseId}-auto-translate-nut`}
+                              type="checkbox"
+                              checked={autoTranslate}
+                              onChange={(e) => handleToggleAutoTranslate(e.target.checked)}
+                              className="fallback-checkbox h-4 w-4 rounded"
+                            />
+                            <Languages size={14} className="text-[#1b4d3e]" aria-hidden="true" />
+                            <span>{ui.builder.autoTranslateLabel}</span>
+                          </label>
+                          {autoTranslate && (
+                            <p className="mt-1.5 text-xs leading-relaxed text-[#78716c]">
+                              {ui.builder.autoTranslateLangNote}
+                            </p>
+                          )}
+
+                          {config.customNuts.length > 0 && (
+                            <div className="mt-2.5 flex flex-wrap gap-1.5">
+                              {config.customNuts.map((nut) => (
+                                <span
+                                  key={nut}
+                                  className="inline-flex items-center gap-1.5 rounded-full border border-[#d6d3cd] bg-[#faf9f6] px-3 py-1 text-[13px] font-semibold text-[#18181b]"
+                                >
+                                  {nut}
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      setConfig((prev) => ({
+                                        ...prev,
+                                        customNuts: prev.customNuts.filter((n) => n !== nut),
+                                      }))
+                                    }
+                                    aria-label={`Remove ${nut}`}
+                                    className="rounded-full p-0.5 text-[#57534e] hover:bg-[#e7e5e0]"
+                                  >
+                                    <X size={12} aria-hidden="true" />
+                                  </button>
+                                </span>
+                              ))}
+                            </div>
+                          )}
+                        </div>
                       </div>
                     )}
                   </div>
@@ -913,7 +1102,7 @@ export function CardBuilder({
               <summary className="cursor-pointer px-4 py-3 text-sm font-semibold text-[#18181b]">
                 {ui.builder.optionalDetailsSummary}
               </summary>
-              <div className="space-y-3.5 rounded-b-xl border-t border-[#e7e5e0] bg-white p-4">
+              <div className="space-y-4 rounded-b-xl border-t border-[#e7e5e0] bg-white p-4">
                 <div>
                   <label
                     htmlFor={`${baseId}-emergency`}
@@ -936,12 +1125,59 @@ export function CardBuilder({
                 </div>
 
                 <div>
-                  <label
-                    htmlFor={`${baseId}-note`}
-                    className="mb-1.5 block text-sm font-semibold text-[#57534e]"
-                  >
-                    {ui.builder.personalNoteLabel}
-                  </label>
+                  <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
+                    <label
+                      htmlFor={`${baseId}-epipen`}
+                      className="flex items-center gap-1.5 text-sm font-semibold text-[#57534e]"
+                    >
+                      <AlertTriangle size={14} className="text-[#1b4d3e]" aria-hidden="true" />
+                      {ui.builder.epipenLabel}
+                    </label>
+                    <button
+                      type="button"
+                      disabled={!config.epipenInfo.trim() || translatingField !== null}
+                      onClick={() => handleTranslateFieldClick('epipenInfo')}
+                      className="inline-flex items-center gap-1 rounded-lg border border-[#e7e5e0] bg-[#faf9f6] px-2.5 py-1 text-xs font-semibold text-[#1b4d3e] transition hover:border-[#1b4d3e] hover:bg-[#eef5f2] disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      <Languages size={13} aria-hidden="true" />
+                      {translatingField === 'epipenInfo'
+                        ? ui.builder.translatingLabel
+                        : ui.builder.translateFieldBtn}
+                    </button>
+                  </div>
+                  <input
+                    id={`${baseId}-epipen`}
+                    type="text"
+                    maxLength={140}
+                    value={config.epipenInfo}
+                    onChange={(e) =>
+                      setConfig((prev) => ({ ...prev, epipenInfo: e.target.value }))
+                    }
+                    placeholder={ui.builder.epipenPlaceholder}
+                    className="w-full rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3.5 py-2.5 text-[15px] text-[#18181b] focus:border-[#1b4d3e] focus:bg-white"
+                  />
+                </div>
+
+                <div>
+                  <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
+                    <label
+                      htmlFor={`${baseId}-note`}
+                      className="block text-sm font-semibold text-[#57534e]"
+                    >
+                      {ui.builder.personalNoteLabel}
+                    </label>
+                    <button
+                      type="button"
+                      disabled={!config.personalNote.trim() || translatingField !== null}
+                      onClick={() => handleTranslateFieldClick('personalNote')}
+                      className="inline-flex items-center gap-1 rounded-lg border border-[#e7e5e0] bg-[#faf9f6] px-2.5 py-1 text-xs font-semibold text-[#1b4d3e] transition hover:border-[#1b4d3e] hover:bg-[#eef5f2] disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      <Languages size={13} aria-hidden="true" />
+                      {translatingField === 'personalNote'
+                        ? ui.builder.translatingLabel
+                        : ui.builder.translateFieldBtn}
+                    </button>
+                  </div>
                   <textarea
                     id={`${baseId}-note`}
                     rows={2}
@@ -954,6 +1190,12 @@ export function CardBuilder({
                     className="w-full rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3.5 py-2.5 text-[15px] text-[#18181b] focus:border-[#1b4d3e] focus:bg-white"
                   />
                 </div>
+
+                {autoTranslate && (
+                  <p className="text-xs leading-relaxed text-[#78716c]">
+                    {ui.builder.autoTranslateLangNote}
+                  </p>
+                )}
               </div>
             </details>
           </div>
@@ -1382,6 +1624,25 @@ export function CardBuilder({
         formatLabel={ui.builder.previewFormats[previewFormat]}
         dimensions={formatDimensions}
         brandName={brandName}
+      />
+
+      {/* AUTO-TRANSLATE WARNING DIALOG */}
+      <AutoTranslateWarningDialog
+        open={isAutoTranslateWarningOpen}
+        onCancel={() => {
+          setPendingTranslateField(null);
+          setIsAutoTranslateWarningOpen(false);
+        }}
+        onConfirm={() => {
+          setAutoTranslate(true);
+          setIsAutoTranslateWarningOpen(false);
+          if (pendingTranslateField) {
+            const fieldToRun = pendingTranslateField;
+            setPendingTranslateField(null);
+            void runFieldTranslation(fieldToRun);
+          }
+        }}
+        ui={ui}
       />
 
       {/* EXPORT MODAL DIALOG */}

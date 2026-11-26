@@ -56,6 +56,14 @@ export interface UiLocale {
     treeNutsHeader: string;
     selectAllNuts: string;
     deselectAllNuts: string;
+    addCustomNutPlaceholder: string;
+    autoTranslateLabel: string;
+    autoTranslateWarningTitle: string;
+    autoTranslateWarningBody: string;
+    autoTranslateLangNote: string;
+    autoTranslateCancel: string;
+    autoTranslateConfirm: string;
+    translatingLabel: string;
     step3Title: string;
     step3Desc: string;
     step4Title: string;
@@ -65,8 +73,11 @@ export interface UiLocale {
     addBtn: string;
     emergencyLabel: string;
     emergencyPlaceholder: string;
+    epipenLabel: string;
+    epipenPlaceholder: string;
     personalNoteLabel: string;
     personalNotePlaceholder: string;
+    translateFieldBtn: string;
     savedCardsTitle: string;
     saveCardBtn: string;
     saveNamePlaceholder: string;

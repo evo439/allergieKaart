@@ -4,6 +4,7 @@ export const siteConfig = {
   domain: (import.meta.env.PUBLIC_SITE_URL as string | undefined) || 'https://myallergycard.org',
   contactEmail: 'hello@myallergycard.org',
   defaultOgImage: '/og-default.svg',
+  translationProxyUrl: (import.meta.env.PUBLIC_TRANSLATE_API_URL as string | undefined) || '',
   monetization: {
     adsensePublisherId: (import.meta.env.PUBLIC_ADSENSE_ID as string | undefined) || '',
     ga4MeasurementId: (import.meta.env.PUBLIC_GA4_ID as string | undefined) || '',

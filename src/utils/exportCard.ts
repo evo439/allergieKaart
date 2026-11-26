@@ -12,19 +12,23 @@ async function captureElementToPng(
   height: number
 ): Promise<string> {
   const { toPng } = await import('html-to-image');
+  const target = (element.firstElementChild as HTMLElement | null) || element;
   const baseOptions = {
     pixelRatio: 3,
     width,
     height,
-    backgroundColor: '#ffffff',
     cacheBust: true,
+    style: {
+      margin: '0',
+      transform: 'none',
+    },
   };
 
   try {
-    return await toPng(element, baseOptions);
+    return await toPng(target, baseOptions);
   } catch {
     // Fallback if external stylesheet rules throw SecurityError in strict CORS browsers
-    return await toPng(element, { ...baseOptions, skipFonts: true });
+    return await toPng(target, { ...baseOptions, skipFonts: true });
   }
 }
 
