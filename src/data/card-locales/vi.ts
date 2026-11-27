@@ -3,9 +3,9 @@ import type { CardLocale } from './types';
 export const vi: CardLocale = {
   phrases: {
     alertBanner: {
-      anaphylaxis: 'DỊ ỨNG NGUY HIỂM ĐẾN TÍNH MẠNG',
+      anaphylaxis: 'DỊ ỨNG NGUY HIỂM TÍNH MẠNG',
       severe: 'CẢNH BÁO DỊ ỨNG NẶNG',
-      intolerance: 'THÔNG BÁO KHÔNG DUNG NẠP THỰC PHẨM',
+      intolerance: 'KHÔNG DUNG NẠP THỰC PHẨM',
     },
     statementPrefix: {
       anaphylaxis: 'Tôi bị dị ứng NGUY HIỂM ĐẾN TÍNH MẠNG (sốc phản vệ) với:',
@@ -14,9 +14,9 @@ export const vi: CardLocale = {
     },
     cannotEat: 'Tôi KHÔNG THỂ ăn bất kỳ món nào có chứa:',
     avoidHeading: 'NGUYÊN LIỆU CẤM VÀ NGUỒN ẨN CHỨA',
-    kitchenRulesHeading: 'Quy tắc an toàn nhà bếp bắt buộc:',
+    kitchenRulesHeading: 'Quy tắc nhà bếp:',
     severityWarning: {
-      anaphylaxis: 'Nguy hiểm tính mạng (sốc phản vệ) ngay cả với lượng nhỏ, hơi nước hoặc dầu chiên chung.',
+      anaphylaxis: 'Nguy hiểm tính mạng (sốc phản vệ) ngay cả từ vết nhỏ, hơi hoặc dầu chung.',
       severe: 'Ngay cả một lượng rất nhỏ cũng có thể gây phản ứng dị ứng nghiêm trọng.',
       intolerance: 'Vui lòng tránh các nguyên liệu này và tránh lây nhiễm chéo.',
     },
@@ -75,8 +75,8 @@ export const vi: CardLocale = {
     clean_surfaces: 'Vệ sinh sạch sẽ bàn bếp và thớt cắt',
     separate_utensils: 'Dùng chảo, nồi và dụng cụ riêng sạch sẽ',
     separate_oil: 'Dùng dầu ăn và dầu chiên mới riêng biệt',
-    clean_blender_grill: 'Rửa sạch máy xay, vỉ nướng và máy thái trước khi dùng',
+    clean_blender_grill: 'Rửa sạch máy xay, vỉ nướng và máy thái trước',
     check_sauces: 'Kiểm tra kỹ mọi loại sốt, nước dùng và gia vị',
-    avoid_crumbs: 'Tránh dùng chung máy nướng bánh mì và vụn bánh mì',
+    avoid_crumbs: 'Tránh dùng chung máy nướng và vụn bánh mì',
   },
 };

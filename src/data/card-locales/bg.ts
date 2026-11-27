@@ -4,7 +4,7 @@ export const bg: CardLocale = {
   phrases: {
     alertBanner: {
       anaphylaxis: 'ЖИВОТОЗАСТРАШАВАЩА АЛЕРГИЯ',
-      severe: 'ПРЕДУПРЕЖДЕНИЕ: ТЕЖКА АЛЕРГИЯ',
+      severe: 'ТЕЖКА АЛЕРГИЯ',
       intolerance: 'ХРАНИТЕЛНА НЕПОНОСИМОСТ',
     },
     statementPrefix: {
@@ -14,7 +14,7 @@ export const bg: CardLocale = {
     },
     cannotEat: 'НЕ МОГА да ям никаква храна, съдържаща:',
     avoidHeading: 'ЗАБРАНЕНИ СЪСТАВКИ И СКРИТИ ИЗТОЧНИЦИ',
-    kitchenRulesHeading: 'Основни правила в кухнята за безопасно приготвяне:',
+    kitchenRulesHeading: 'Кухненски правила:',
     severityWarning: {
       anaphylaxis: 'Опасност за живота (анафилаксия) дори от следи, пара или общо олио.',
       severe: 'Дори минимални следи могат да предизвикат тежка алергична реакция.',
@@ -74,8 +74,8 @@ export const bg: CardLocale = {
   kitchenRules: {
     clean_surfaces: 'Почистете добре плотовете и дъските за рязане',
     separate_utensils: 'Използвайте чисти, отделни тигани и прибори',
-    separate_oil: 'Използвайте ново, отделно олио за готвене и пържене',
-    clean_blender_grill: 'Почистете блендера, скарата и резачката преди употреба',
+    separate_oil: 'Използвайте чисто, отделно олио за готвене',
+    clean_blender_grill: 'Почистете блендера, скарата и резачката',
     check_sauces: 'Проверете всички сосове, бульони и подправки',
     avoid_crumbs: 'Избягвайте общи тостери и галета',
   },

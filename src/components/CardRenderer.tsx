@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import { useMemo } from 'react';
 import QRCode from 'qrcode';
 import { AlertTriangle, PhoneCall, ShieldAlert, UtensilsCrossed } from 'lucide-react';
 import type { CardLocale } from '../data/card-locales';
@@ -25,8 +25,10 @@ const SEVERITY_COLORS: Record<
   SeverityLevel,
   {
     headerBg: string;
+    headerSub: string;
     border: string;
     softBg: string;
+    tileBg: string;
     softBorder: string;
     badgeText: string;
     dot: string;
@@ -34,26 +36,32 @@ const SEVERITY_COLORS: Record<
 > = {
   anaphylaxis: {
     headerBg: '#991b1b',
+    headerSub: '#fee2e2',
     border: '#991b1b',
     softBg: '#fef2f2',
-    softBorder: '#fecaca',
+    tileBg: '#fff8f8',
+    softBorder: '#f5b8b8',
     badgeText: '#7f1d1d',
     dot: '#b91c1c',
   },
   severe: {
-    headerBg: '#c2410c',
-    border: '#c2410c',
+    headerBg: '#b43403',
+    headerSub: '#ffedd5',
+    border: '#b43403',
     softBg: '#fff7ed',
-    softBorder: '#fed7aa',
-    badgeText: '#9a3412',
+    tileBg: '#fffaf5',
+    softBorder: '#f6c89f',
+    badgeText: '#7c2d12',
     dot: '#c2410c',
   },
   intolerance: {
-    headerBg: '#b45309',
-    border: '#b45309',
+    headerBg: '#92400e',
+    headerSub: '#fef3c7',
+    border: '#92400e',
     softBg: '#fffbeb',
-    softBorder: '#fde68a',
-    badgeText: '#92400e',
+    tileBg: '#fffdf4',
+    softBorder: '#f3d48b',
+    badgeText: '#78350f',
     dot: '#b45309',
   },
 };
@@ -94,7 +102,7 @@ function QrSvg({ url, size }: { url: string; size: number }) {
       viewBox={`-1 -1 ${qrData.count + 2} ${qrData.count + 2}`}
       role="img"
       aria-label="QR code for 28-language digital allergy card"
-      className="block rounded bg-white"
+      className="block rounded-sm bg-white"
     >
       <rect x="-1" y="-1" width={qrData.count + 2} height={qrData.count + 2} fill="#ffffff" />
       <path d={qrData.path} fill="#18181b" />
@@ -186,7 +194,7 @@ export function CardRenderer({
       : { width: 450, height: 800 };
 
   // =========================================================================
-  // 1. WALLET CARD — FRONT (514 x 324)
+  // 1. WALLET CARD — FRONT (514 x 324) — Swiss Medical Pass
   // =========================================================================
   if (variant === 'wallet' && side === 'front') {
     const visibleDetails = detailItems.slice(0, 8);
@@ -194,42 +202,65 @@ export function CardRenderer({
     const count = allergenEntries.length;
     const isSingle = count === 1;
 
-    const walletChipStyle =
+    const chipScale =
       count <= 2
-        ? { fontSize: hasDetails ? '15.5px' : '18.5px', pad: hasDetails ? 'px-2.5 py-1.5' : 'px-3.5 py-2', icon: hasDetails ? 16 : 19 }
+        ? {
+            fontSize: hasDetails ? '16px' : '19.5px',
+            pad: hasDetails ? 'px-2.5 py-1.5' : 'px-3.5 py-2',
+            iconBox: hasDetails ? 'h-6 w-6' : 'h-7 w-7',
+            icon: hasDetails ? 15 : 18,
+          }
         : count <= 4
-        ? { fontSize: hasDetails ? '13.5px' : '15.5px', pad: hasDetails ? 'px-2.5 py-1' : 'px-3 py-1.5', icon: hasDetails ? 14 : 16 }
+        ? {
+            fontSize: hasDetails ? '13.5px' : '16px',
+            pad: hasDetails ? 'px-2.5 py-1' : 'px-3 py-1.5',
+            iconBox: hasDetails ? 'h-5 w-5' : 'h-6 w-6',
+            icon: hasDetails ? 13 : 15,
+          }
         : count <= 6
-        ? { fontSize: hasDetails ? '12px' : '14px', pad: hasDetails ? 'px-2 py-1' : 'px-2.5 py-1.5', icon: hasDetails ? 13 : 15 }
+        ? {
+            fontSize: hasDetails ? '12px' : '14px',
+            pad: hasDetails ? 'px-2 py-1' : 'px-2.5 py-1.5',
+            iconBox: 'h-5 w-5',
+            icon: 13,
+          }
         : count <= 10
-        ? { fontSize: hasDetails ? '11px' : '12.5px', pad: hasDetails ? 'px-2 py-0.5' : 'px-2.5 py-1', icon: hasDetails ? 11 : 13 }
-        : { fontSize: hasDetails ? '10px' : '11px', pad: 'px-2 py-0.5', icon: 11 };
+        ? {
+            fontSize: hasDetails ? '12px' : '13.5px',
+            pad: hasDetails ? 'px-2 py-0.5' : 'px-2.5 py-1',
+            iconBox: 'h-4 w-4',
+            icon: 12,
+          }
+        : {
+            fontSize: hasDetails ? '11px' : '12px',
+            pad: 'px-1.5 py-0.5',
+            iconBox: 'h-4 w-4',
+            icon: 11,
+          };
 
     return (
       <div
         lang={config.targetLang}
         dir={targetLangObj.dir}
-        className={`relative flex flex-col justify-between overflow-hidden rounded-xl border bg-white text-[#18181b] select-none ${scriptClass}`}
+        className={`relative flex flex-col overflow-hidden rounded-xl border bg-white text-[#18181b] select-none ${scriptClass}`}
         style={{
           width: `${dims.width}px`,
           height: `${dims.height}px`,
-          borderColor: '#d6d3cd',
+          borderColor: palette.headerBg,
           borderWidth: '1.5px',
           boxSizing: 'border-box',
         }}
       >
-        {/* Crisp Medical Alert Header */}
+        {/* Full-Bleed Medical Alert Band */}
         <div
-          className="flex items-center justify-between gap-3 px-4 py-2 text-white"
+          className="flex shrink-0 items-center justify-between gap-3 px-4 py-2 text-white"
           style={{ backgroundColor: palette.headerBg }}
         >
           <div className="flex min-w-0 items-center gap-2">
-            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-white/15">
-              <AlertTriangle size={14} aria-hidden="true" />
-            </span>
+            <AlertTriangle size={16} className="shrink-0" strokeWidth={2.5} aria-hidden="true" />
             <span
               className="truncate font-extrabold tracking-wider uppercase"
-              style={{ fontSize: '12px' }}
+              style={{ fontSize: '13.5px' }}
             >
               {targetLocale.phrases.alertBanner[config.severity]}
             </span>
@@ -237,7 +268,10 @@ export function CardRenderer({
 
           <div className="flex shrink-0 items-center gap-2">
             {config.userName && (
-              <span className="max-w-[110px] truncate rounded-md bg-black/20 px-2 py-0.5 text-[10.5px] font-semibold text-white">
+              <span
+                className="max-w-[110px] truncate rounded bg-white/15 px-2 py-0.5 text-[12px] font-bold"
+                style={{ color: palette.headerSub }}
+              >
                 {config.userName}
               </span>
             )}
@@ -245,745 +279,33 @@ export function CardRenderer({
           </div>
         </div>
 
-        {/* Main Content Area — Allergies Dominate */}
-        <div className="flex flex-1 flex-col gap-2 px-3.5 py-2.5">
-          {/* Primary Allergen Hero Box (fills available vertical space) */}
+        {/* Direct-on-Paper Allergen Hero Zone (No Nested Card) */}
+        <div className="flex min-h-0 flex-1 flex-col justify-center px-4 py-2.5">
           <div
-            className="flex flex-1 flex-col justify-center rounded-lg border px-3.5 py-2.5"
-            style={{
-              backgroundColor: '#faf9f6',
-              borderColor: '#e7e5e0',
-              borderInlineStartWidth: '4px',
-              borderInlineStartColor: palette.headerBg,
-            }}
+            className="font-semibold text-[#57534e]"
+            style={{ fontSize: count >= 9 ? '12.5px' : '14px', lineHeight: 1.25 }}
           >
-            <div
-              className="font-semibold text-[#57534e]"
-              style={{ fontSize: count >= 9 ? '10.5px' : '11.5px', lineHeight: 1.25 }}
-            >
-              {targetLocale.phrases.statementPrefix[config.severity]}
-            </div>
-
-            {count === 0 ? (
-              <div className="mt-2 rounded-lg border border-dashed border-[#d6d3cd] bg-white/70 px-3 py-3 text-center text-xs font-medium text-[#78716c]">
-                —
-              </div>
-            ) : isSingle ? (
-              <div className="mt-2 flex items-center gap-3.5">
-                <div
-                  className="flex shrink-0 items-center justify-center rounded-xl border-2 bg-white"
-                  style={{
-                    width: hasDetails ? '46px' : '56px',
-                    height: hasDetails ? '46px' : '56px',
-                    borderColor: palette.softBorder,
-                    color: palette.headerBg,
-                  }}
-                  aria-hidden="true"
-                >
-                  <AllergenVectorIcon
-                    id={allergenEntries[0].id || 'peanut'}
-                    size={hasDetails ? 24 : 30}
-                  />
-                </div>
-                <div
-                  className="min-w-0 flex-1 font-extrabold tracking-tight text-[#18181b]"
-                  style={{
-                    fontSize: hasDetails ? '23px' : '30px',
-                    lineHeight: 1.12,
-                  }}
-                >
-                  {allergenEntries[0].label}
-                </div>
-              </div>
-            ) : (
-              <div className={`mt-2 flex flex-wrap ${count >= 9 ? 'gap-1' : 'gap-1.5'}`}>
-                {allergenEntries.map((entry, idx) => (
-                  <span
-                    key={`${entry.label}-${idx}`}
-                    className={`inline-flex items-center gap-1.5 rounded-lg border bg-white font-extrabold text-[#18181b] shadow-2xs ${walletChipStyle.pad}`}
-                    style={{
-                      borderColor: palette.softBorder,
-                      borderWidth: '1.5px',
-                      fontSize: walletChipStyle.fontSize,
-                      lineHeight: 1.15,
-                    }}
-                  >
-                    {entry.id && (
-                      <span className="shrink-0" style={{ color: palette.headerBg }} aria-hidden="true">
-                        <AllergenVectorIcon id={entry.id} size={walletChipStyle.icon} />
-                      </span>
-                    )}
-                    <span>{entry.label}</span>
-                  </span>
-                ))}
-              </div>
-            )}
-
-            {showBilingual && refLocale && (
-              <div
-                lang={config.referenceLang}
-                dir={refLangObj.dir}
-                className={`mt-2 flex items-baseline gap-1.5 border-t border-[#e7e5e0] pt-1.5 text-[10.5px] leading-snug text-[#57534e] ${refScriptClass}`}
-              >
-                <span className="shrink-0 rounded bg-[#eef5f2] px-1.5 py-0.5 text-[9.5px] font-bold text-[#143b2f]">
-                  {refLangObj.nativeName}
-                </span>
-                <span className="truncate font-semibold text-[#18181b]">{refHeadlineText}</span>
-              </div>
-            )}
+            {targetLocale.phrases.statementPrefix[config.severity]}
           </div>
 
-          {/* Compact Details Grid OR Compact Chef Confirmation */}
-          {hasDetails ? (
-            <div className="rounded-lg border border-[#e7e5e0] bg-white px-3 py-1.5">
+          {count === 0 ? (
+            <div className="mt-2.5 flex items-center gap-3">
               <div
-                className="mb-0.5 flex items-center gap-1.5 font-extrabold tracking-wider uppercase"
-                style={{ color: palette.badgeText, fontSize: '9px' }}
-              >
-                <span
-                  className="inline-block h-1.5 w-1.5 rounded-full"
-                  style={{ backgroundColor: palette.dot }}
-                  aria-hidden="true"
-                />
-                <span>{targetLocale.phrases.avoidHeading}</span>
-              </div>
-              <div className="grid grid-cols-2 gap-x-3 gap-y-0.5">
-                {visibleDetails.map((item, i) => (
-                  <div
-                    key={i}
-                    className="flex items-center gap-1.5 truncate font-semibold text-[#18181b]"
-                    style={{ fontSize: '10.5px', lineHeight: 1.28 }}
-                  >
-                    <span
-                      className="h-1 w-1 shrink-0 rounded-full"
-                      style={{ backgroundColor: palette.dot }}
-                      aria-hidden="true"
-                    />
-                    <span className="truncate">{item}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          ) : (
-            <div className="flex items-center gap-2 rounded-lg border border-[#e7e5e0] bg-white px-3 py-1.5">
-              <span
-                className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-[#eef5f2] text-[#1b4d3e]"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-dashed border-[#d6d3cd] text-[#a8a29e]"
                 aria-hidden="true"
               >
-                <UtensilsCrossed size={13} />
-              </span>
-              <span className="text-[11px] leading-snug font-semibold text-[#44403c]">
-                {targetLocale.phrases.chefConfirm}
-              </span>
+                <ShieldAlert size={20} />
+              </div>
+              <span className="text-base font-semibold text-[#a8a29e]">—</span>
             </div>
-          )}
-        </div>
-
-        {/* Full-Bleed Anchored Severity Footer */}
-        <div
-          className="border-t px-4 py-1.5 text-center font-bold"
-          style={{
-            backgroundColor: palette.softBg,
-            borderTopColor: palette.softBorder,
-            color: palette.badgeText,
-            fontSize: '10.5px',
-            lineHeight: 1.25,
-          }}
-        >
-          {targetLocale.phrases.severityWarning[config.severity]}
-        </div>
-      </div>
-    );
-  }
-
-  // =========================================================================
-  // 2. WALLET CARD — BACK (514 x 324)
-  // =========================================================================
-  if (variant === 'wallet' && side === 'back') {
-    const visibleRules = config.kitchenRules.slice(0, 5);
-    return (
-      <div
-        lang={config.targetLang}
-        dir={targetLangObj.dir}
-        className={`relative flex flex-col justify-between overflow-hidden rounded-xl border border-[#27272a] bg-white text-[#18181b] select-none ${scriptClass}`}
-        style={{
-          width: `${dims.width}px`,
-          height: `${dims.height}px`,
-          borderWidth: '1.5px',
-          boxSizing: 'border-box',
-        }}
-      >
-        {/* Dark Editorial Header with Botanical Accent Line */}
-        <div
-          className="flex items-center justify-between bg-[#18181b] px-4 py-2.5 text-white"
-          style={{ borderBottom: '2.5px solid #1b4d3e' }}
-        >
-          <div className="flex items-center gap-2 text-xs font-extrabold tracking-wider uppercase">
-            <ShieldAlert size={14} className="text-[#6ee7b7]" aria-hidden="true" />
-            <span>{targetLocale.phrases.kitchenRulesHeading}</span>
-          </div>
-          <span className="text-[10px] font-semibold tracking-wide text-stone-300">
-            {brandName}.org
-          </span>
-        </div>
-
-        <div className="flex flex-1 gap-3.5 px-4 py-2.5">
-          <div className="flex min-w-0 flex-1 flex-col justify-between gap-2">
-            {/* Clean Divided Kitchen Checklist */}
-            <div className="divide-y divide-[#efede8] rounded-lg border border-[#e7e5e0] bg-[#faf9f6] px-2.5">
-              {visibleRules.map((ruleId) => (
-                <div key={ruleId} className="flex items-center gap-2 py-1.5">
-                  <span
-                    className="flex h-5 w-5 shrink-0 items-center justify-center rounded bg-[#eef5f2] text-[#1b4d3e]"
-                    aria-hidden="true"
-                  >
-                    <KitchenRuleVectorIcon id={ruleId} size={12} />
-                  </span>
-                  <span className="truncate text-[11px] font-semibold text-[#18181b]">
-                    {targetLocale.kitchenRules[ruleId]}
-                  </span>
-                </div>
-              ))}
-            </div>
-
-            {(hasEmergencyOrEpipen || config.personalNote) && (
-              <div className="space-y-1">
-                {hasEmergencyOrEpipen && (
-                  <div
-                    className="flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-[10.5px] font-bold"
-                    style={{
-                      backgroundColor: palette.softBg,
-                      borderColor: palette.softBorder,
-                      color: palette.badgeText,
-                    }}
-                  >
-                    <PhoneCall size={12} className="shrink-0" aria-hidden="true" />
-                    <span className="truncate">{emergencySummary}</span>
-                  </div>
-                )}
-                {config.personalNote && (
-                  <div className="line-clamp-2 rounded-md border border-[#e7e5e0] bg-white px-2.5 py-1 text-[10px] text-[#57534e]">
-                    {config.personalNote}
-                  </div>
-                )}
-              </div>
-            )}
-
-            {showBilingual && refLocale && (
+          ) : isSingle ? (
+            <div className="mt-2.5 flex items-center gap-4">
               <div
-                lang={config.referenceLang}
-                dir={refLangObj.dir}
-                className={`rounded-md border border-[#d1e5dc] bg-[#f4f8f6] px-2.5 py-1 text-[10px] text-[#143b2f] ${refScriptClass}`}
-              >
-                <span className="font-bold">{refLangObj.nativeName}: </span>
-                <span>
-                  {refLocale.phrases.statementPrefix[config.severity]} {refHeadlineText}
-                </span>
-              </div>
-            )}
-          </div>
-
-          {config.includeQr && qrUrl && (
-            <div className="flex w-[98px] shrink-0 flex-col items-center justify-center rounded-lg border border-[#e7e5e0] bg-[#faf9f6] p-2 text-center">
-              <div className="rounded-md border border-[#e7e5e0] bg-white p-1">
-                <QrSvg url={qrUrl} size={68} />
-              </div>
-              <span className="mt-1.5 text-[8px] leading-tight font-semibold text-[#57534e]">
-                {targetLocale.phrases.scanQrLabel}
-              </span>
-              <span className="mt-0.5 rounded bg-[#eef5f2] px-1.5 py-0.5 text-[7.5px] font-bold text-[#143b2f]">
-                28 languages
-              </span>
-            </div>
-          )}
-        </div>
-
-        <div className="flex items-center justify-between border-t border-[#e7e5e0] bg-[#f5f4f0] px-4 py-1.5 text-[10px] font-semibold text-[#57534e]">
-          <span className="truncate">{targetLocale.phrases.thankYou}</span>
-          <span className="shrink-0 text-[#78716c]">{targetLocale.phrases.backLabel}</span>
-        </div>
-      </div>
-    );
-  }
-
-  // =========================================================================
-  // 3. A6 KITCHEN CARD — FRONT (525 x 740)
-  // =========================================================================
-  if (variant === 'a6' && side === 'front') {
-    const visibleDetails = detailItems.slice(0, 16);
-    const hasDetails = visibleDetails.length > 0;
-    const count = allergenEntries.length;
-    const isSingle = count === 1;
-
-    const a6GridCols = count <= 4 ? 'grid-cols-1' : 'grid-cols-2';
-    const a6ItemStyle =
-      count <= 3
-        ? { fontSize: hasDetails ? '21px' : '25px', pad: hasDetails ? 'px-3.5 py-2.5' : 'px-4 py-3', iconBox: 'h-11 w-11', icon: 22 }
-        : count === 4
-        ? { fontSize: hasDetails ? '18px' : '21px', pad: 'px-3.5 py-2.5', iconBox: 'h-9 w-9', icon: 19 }
-        : count <= 8
-        ? { fontSize: hasDetails ? '14.5px' : '16.5px', pad: 'px-3 py-2', iconBox: 'h-8 w-8', icon: 17 }
-        : count <= 12
-        ? { fontSize: hasDetails ? '13px' : '14.5px', pad: 'px-2.5 py-1.5', iconBox: 'h-7 w-7', icon: 15 }
-        : { fontSize: '12px', pad: 'px-2 py-1', iconBox: 'h-6 w-6', icon: 13 };
-
-    return (
-      <div
-        lang={config.targetLang}
-        dir={targetLangObj.dir}
-        className={`flex flex-col justify-between overflow-hidden rounded-2xl border bg-white text-[#18181b] select-none ${scriptClass}`}
-        style={{
-          width: `${dims.width}px`,
-          height: `${dims.height}px`,
-          borderColor: '#d6d3cd',
-          borderWidth: '1.5px',
-          boxSizing: 'border-box',
-        }}
-      >
-        {/* High-Visibility Chef Header */}
-        <div
-          className="flex items-center justify-between gap-3 px-6 py-4 text-white"
-          style={{ backgroundColor: palette.headerBg }}
-        >
-          <div className="flex min-w-0 items-center gap-2.5">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/15">
-              <AlertTriangle size={18} aria-hidden="true" />
-            </span>
-            <span className="truncate text-[15px] font-extrabold tracking-wider uppercase">
-              {targetLocale.phrases.alertBanner[config.severity]}
-            </span>
-          </div>
-          <div className="flex shrink-0 items-center gap-2">
-            {config.userName && (
-              <span className="max-w-[120px] truncate rounded-md bg-black/20 px-2.5 py-1 text-xs font-semibold text-white">
-                {config.userName}
-              </span>
-            )}
-            <FlagBadge language={targetLangObj} />
-          </div>
-        </div>
-
-        <div className="flex flex-1 flex-col gap-3 px-5 py-4">
-          {/* Primary Allergen Showcase Box (fills main canvas) */}
-          <div
-            className="flex flex-1 flex-col justify-center rounded-xl border px-5 py-4"
-            style={{
-              backgroundColor: '#faf9f6',
-              borderColor: '#e7e5e0',
-              borderInlineStartWidth: '5px',
-              borderInlineStartColor: palette.headerBg,
-            }}
-          >
-            <p className="text-[14px] font-semibold text-[#57534e]">
-              {targetLocale.phrases.statementPrefix[config.severity]}
-            </p>
-
-            {count === 0 ? (
-              <div className="mt-2 rounded-lg border border-dashed border-[#d6d3cd] bg-white/70 px-3 py-3 text-center text-xs font-medium text-[#78716c]">
-                —
-              </div>
-            ) : isSingle ? (
-              <div className="mt-4 flex items-center gap-4">
-                <div
-                  className="flex shrink-0 items-center justify-center rounded-2xl border-2 bg-white"
-                  style={{
-                    width: hasDetails ? '68px' : '82px',
-                    height: hasDetails ? '68px' : '82px',
-                    borderColor: palette.softBorder,
-                    color: palette.headerBg,
-                  }}
-                  aria-hidden="true"
-                >
-                  <AllergenVectorIcon
-                    id={allergenEntries[0].id || 'peanut'}
-                    size={hasDetails ? 36 : 44}
-                  />
-                </div>
-                <p
-                  className="min-w-0 flex-1 font-extrabold tracking-tight text-[#18181b]"
-                  style={{ fontSize: hasDetails ? '30px' : '38px', lineHeight: 1.12 }}
-                >
-                  {allergenEntries[0].label}
-                </p>
-              </div>
-            ) : (
-              <div className={`mt-3 grid gap-2 ${a6GridCols}`}>
-                {allergenEntries.map((entry, idx) => (
-                  <div
-                    key={`${entry.label}-${idx}`}
-                    className={`flex items-center gap-2.5 rounded-xl border bg-white shadow-2xs ${a6ItemStyle.pad}`}
-                    style={{ borderColor: palette.softBorder, borderWidth: '1.5px' }}
-                  >
-                    {entry.id && (
-                      <span
-                        className={`flex shrink-0 items-center justify-center rounded-lg ${a6ItemStyle.iconBox}`}
-                        style={{ backgroundColor: palette.softBg, color: palette.headerBg }}
-                        aria-hidden="true"
-                      >
-                        <AllergenVectorIcon id={entry.id} size={a6ItemStyle.icon} />
-                      </span>
-                    )}
-                    <span
-                      className="truncate font-extrabold text-[#18181b]"
-                      style={{ fontSize: a6ItemStyle.fontSize, lineHeight: 1.18 }}
-                    >
-                      {entry.label}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            )}
-
-            {showBilingual && refLocale && (
-              <div
-                lang={config.referenceLang}
-                dir={refLangObj.dir}
-                className={`mt-3.5 border-t border-[#e7e5e0] pt-2.5 text-xs text-[#57534e] ${refScriptClass}`}
-              >
-                <span className="mr-1.5 rounded bg-[#eef5f2] px-1.5 py-0.5 text-[10.5px] font-bold text-[#143b2f]">
-                  {refLangObj.nativeName}
-                </span>
-                <span>{refLocale.phrases.statementPrefix[config.severity]} </span>
-                <span className="font-bold text-[#18181b]">{refHeadlineText}</span>
-              </div>
-            )}
-          </div>
-
-          {/* Specific Avoid Details Grid */}
-          {hasDetails && (
-            <div className="rounded-xl border border-[#e7e5e0] bg-white px-5 py-3">
-              <div
-                className="mb-1.5 flex items-center gap-1.5 text-[11px] font-extrabold tracking-wider uppercase"
-                style={{ color: palette.badgeText }}
-              >
-                <span
-                  className="inline-block h-2 w-2 rounded-full"
-                  style={{ backgroundColor: palette.dot }}
-                  aria-hidden="true"
-                />
-                <span>{targetLocale.phrases.avoidHeading}</span>
-              </div>
-              <div className="grid grid-cols-2 gap-x-4 gap-y-1">
-                {visibleDetails.map((item, i) => (
-                  <div
-                    key={i}
-                    className="flex items-center gap-2 text-[13px] leading-snug font-semibold text-[#18181b]"
-                  >
-                    <span
-                      className="h-1.5 w-1.5 shrink-0 rounded-full"
-                      style={{ backgroundColor: palette.dot }}
-                      aria-hidden="true"
-                    />
-                    <span className="truncate">{item}</span>
-                  </div>
-                ))}
-              </div>
-              {showBilingual && refDetailItems.length > 0 && (
-                <div
-                  lang={config.referenceLang}
-                  dir={refLangObj.dir}
-                  className={`mt-2 border-t border-[#e7e5e0] pt-2 text-[11px] text-[#57534e] ${refScriptClass}`}
-                >
-                  <span className="font-bold text-[#1b4d3e]">{refLangObj.nativeName}: </span>
-                  <span>{refDetailItems.slice(0, 12).join(' · ')}</span>
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* Compact Chef Confirmation Callout */}
-          <div className="flex items-center gap-3 rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-4 py-2.5">
-            <span
-              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#eef5f2] text-[#1b4d3e]"
-              aria-hidden="true"
-            >
-              <UtensilsCrossed size={15} />
-            </span>
-            <p className="text-[12.5px] leading-snug font-semibold text-[#44403c]">
-              {targetLocale.phrases.chefConfirm}
-            </p>
-          </div>
-        </div>
-
-        {/* Full-Bleed Anchored Severity Warning Footer */}
-        <div
-          className="border-t px-6 py-3 text-center text-sm font-extrabold"
-          style={{
-            backgroundColor: palette.softBg,
-            borderTopColor: palette.softBorder,
-            color: palette.badgeText,
-          }}
-        >
-          {targetLocale.phrases.severityWarning[config.severity]}
-        </div>
-      </div>
-    );
-  }
-
-  // =========================================================================
-  // 4. A6 KITCHEN CARD — BACK (525 x 740)
-  // =========================================================================
-  if (variant === 'a6' && side === 'back') {
-    const isDense =
-      (config.kitchenRules.length >= 5 && showBilingual) ||
-      (config.kitchenRules.length >= 5 &&
-        hasEmergencyOrEpipen &&
-        Boolean(config.personalNote)) ||
-      (showBilingual && hasEmergencyOrEpipen && Boolean(config.personalNote));
-
-    return (
-      <div
-        lang={config.targetLang}
-        dir={targetLangObj.dir}
-        className={`flex flex-col justify-between overflow-hidden rounded-2xl border border-[#27272a] bg-white text-[#18181b] select-none ${scriptClass}`}
-        style={{
-          width: `${dims.width}px`,
-          height: `${dims.height}px`,
-          borderWidth: '1.5px',
-          boxSizing: 'border-box',
-        }}
-      >
-        <div
-          className={`flex shrink-0 items-center justify-between bg-[#18181b] text-white ${
-            isDense ? 'px-5 py-3' : 'px-6 py-4'
-          }`}
-          style={{ borderBottom: '3px solid #1b4d3e' }}
-        >
-          <div className="flex items-center gap-2 text-sm font-extrabold tracking-wider uppercase">
-            <ShieldAlert size={18} className="text-[#6ee7b7]" aria-hidden="true" />
-            <span>{targetLocale.phrases.kitchenRulesHeading}</span>
-          </div>
-          <FlagBadge language={targetLangObj} />
-        </div>
-
-        <div
-          className={`flex min-h-0 flex-1 flex-col justify-between overflow-hidden ${
-            isDense ? 'gap-2 px-5 py-3' : 'gap-3 px-6 py-5'
-          }`}
-        >
-          {/* Single Clean Divided Kitchen Checklist */}
-          <div
-            className={`divide-y divide-[#efede8] rounded-xl border border-[#e7e5e0] bg-[#faf9f6] ${
-              isDense ? 'px-3.5' : 'px-4'
-            }`}
-          >
-            {config.kitchenRules.map((ruleId) => (
-              <div
-                key={ruleId}
-                className={`flex items-start gap-2.5 ${isDense ? 'py-1.5' : 'py-2.5'}`}
-              >
-                <div
-                  className={`mt-0.5 flex shrink-0 items-center justify-center rounded-lg bg-[#eef5f2] text-[#1b4d3e] ${
-                    isDense ? 'h-6 w-6' : 'h-7 w-7'
-                  }`}
-                >
-                  <KitchenRuleVectorIcon id={ruleId} size={isDense ? 13 : 15} />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <span
-                    className={`block leading-snug font-semibold text-[#18181b] ${
-                      isDense ? 'text-[12.5px]' : 'text-[13.5px]'
-                    }`}
-                  >
-                    {targetLocale.kitchenRules[ruleId]}
-                  </span>
-                  {showBilingual && refLocale && (
-                    <span
-                      lang={config.referenceLang}
-                      dir={refLangObj.dir}
-                      className={`mt-0.5 block leading-tight text-[#57534e] ${
-                        isDense ? 'text-[10px]' : 'text-[11px]'
-                      } ${refScriptClass}`}
-                    >
-                      {refLocale.kitchenRules[ruleId]}
-                    </span>
-                  )}
-                </div>
-              </div>
-            ))}
-          </div>
-
-          <div className={isDense ? 'space-y-1.5' : 'space-y-2.5'}>
-            {hasEmergencyOrEpipen && (
-              <div
-                className={`rounded-xl border ${isDense ? 'px-3.5 py-2' : 'px-4 py-3'}`}
+                className="flex shrink-0 items-center justify-center rounded-xl border"
                 style={{
+                  width: hasDetails ? '48px' : '60px',
+                  height: hasDetails ? '48px' : '60px',
                   backgroundColor: palette.softBg,
-                  borderColor: palette.softBorder,
-                  color: palette.badgeText,
-                }}
-              >
-                <div className="flex items-center gap-1.5 text-[10.5px] font-extrabold tracking-wider uppercase">
-                  <PhoneCall size={13} aria-hidden="true" />
-                  <span>{targetLocale.phrases.emergencyHeading}</span>
-                </div>
-                {config.emergencyInfo && (
-                  <p className={`mt-0.5 font-bold text-[#18181b] ${isDense ? 'text-[13px]' : 'text-sm'}`}>
-                    {config.emergencyInfo}
-                  </p>
-                )}
-                {config.epipenInfo && (
-                  <p className={`mt-0.5 font-semibold text-[#18181b] ${isDense ? 'text-[12.5px]' : 'text-[13.5px]'}`}>
-                    {config.epipenInfo}
-                  </p>
-                )}
-              </div>
-            )}
-
-            {config.personalNote && (
-              <div
-                className={`rounded-xl border border-[#e7e5e0] bg-[#faf9f6] ${
-                  isDense ? 'px-3.5 py-2' : 'px-4 py-2.5'
-                }`}
-              >
-                <p className="text-[10.5px] font-bold tracking-wider text-[#78716c] uppercase">
-                  {targetLocale.phrases.personalNoteHeading}
-                </p>
-                <p
-                  className={`mt-0.5 text-[#18181b] ${
-                    isDense ? 'line-clamp-2 text-[12.5px]' : 'text-[13.5px]'
-                  }`}
-                >
-                  {config.personalNote}
-                </p>
-              </div>
-            )}
-
-            {showBilingual && refLocale && (
-              <div
-                lang={config.referenceLang}
-                dir={refLangObj.dir}
-                className={`rounded-xl border border-[#d1e5dc] bg-[#f4f8f6] text-[#143b2f] ${
-                  isDense ? 'px-3.5 py-2' : 'px-4 py-2.5'
-                } ${refScriptClass}`}
-              >
-                <p className="text-[10.5px] font-bold uppercase">
-                  {refLocale.phrases.bilingualRefLabel} ({refLangObj.nativeName})
-                </p>
-                <p
-                  className={`mt-0.5 font-semibold ${
-                    isDense ? 'line-clamp-2 text-[11px] leading-snug' : 'text-xs'
-                  }`}
-                >
-                  {refLocale.phrases.statementPrefix[config.severity]} {refHeadlineText}
-                </p>
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Grounded Bottom Gratitude + QR Bar */}
-        <div
-          className={`flex shrink-0 items-center justify-between gap-4 border-t border-[#e7e5e0] bg-[#f5f4f0] ${
-            isDense ? 'px-5 py-2.5' : 'px-6 py-3.5'
-          }`}
-        >
-          <div>
-            <p className={`font-bold text-[#18181b] ${isDense ? 'text-[13px]' : 'text-sm'}`}>
-              {targetLocale.phrases.thankYou}
-            </p>
-            <p className="mt-0.5 text-xs font-medium text-[#78716c]">
-              {brandName}.org • {targetLocale.phrases.backLabel}
-            </p>
-          </div>
-          {config.includeQr && qrUrl && (
-            <div className="flex items-center gap-2.5 rounded-xl border border-[#e7e5e0] bg-white px-2.5 py-1.5">
-              <QrSvg url={qrUrl} size={isDense ? 54 : 64} />
-              <div className="max-w-[100px]">
-                <span className="block text-[9px] leading-tight font-semibold text-[#57534e]">
-                  {targetLocale.phrases.scanQrLabel}
-                </span>
-                <span className="mt-0.5 inline-block rounded bg-[#eef5f2] px-1.5 py-0.5 text-[8px] font-bold text-[#143b2f]">
-                  28 languages
-                </span>
-              </div>
-            </div>
-          )}
-        </div>
-      </div>
-    );
-  }
-
-  // =========================================================================
-  // 5. PHONE SCREEN 9:16 VERTICAL (450 x 800)
-  // =========================================================================
-  const phoneDetails = detailItems.slice(0, 12);
-  const hasPhoneDetails = phoneDetails.length > 0;
-  const phoneCount = allergenEntries.length;
-  const isSinglePhone = phoneCount === 1;
-
-  const phoneChipStyle =
-    phoneCount <= 3
-      ? { fontSize: hasPhoneDetails ? '17px' : '19.5px', pad: 'px-3 py-2', icon: 18 }
-      : phoneCount <= 6
-      ? { fontSize: hasPhoneDetails ? '14.5px' : '16px', pad: 'px-2.5 py-1.5', icon: 16 }
-      : phoneCount <= 10
-      ? { fontSize: hasPhoneDetails ? '12.5px' : '14px', pad: 'px-2.5 py-1', icon: 14 }
-      : { fontSize: '12px', pad: 'px-2 py-1', icon: 12 };
-
-  return (
-    <div
-      lang={config.targetLang}
-      dir={targetLangObj.dir}
-      className={`flex flex-col justify-between overflow-hidden rounded-2xl border bg-white text-[#18181b] select-none ${scriptClass}`}
-      style={{
-        width: `${dims.width}px`,
-        height: `${dims.height}px`,
-        borderColor: '#d6d3cd',
-        borderWidth: '1.5px',
-        boxSizing: 'border-box',
-      }}
-    >
-      {/* Top Alert Header */}
-      <div
-        className="flex items-center justify-between gap-2 px-5 py-3.5 text-white"
-        style={{ backgroundColor: palette.headerBg }}
-      >
-        <div className="flex min-w-0 items-center gap-2">
-          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-white/15">
-            <AlertTriangle size={16} aria-hidden="true" />
-          </span>
-          <span className="truncate text-[13.5px] font-extrabold tracking-wider uppercase">
-            {targetLocale.phrases.alertBanner[config.severity]}
-          </span>
-        </div>
-        <div className="flex shrink-0 items-center gap-1.5">
-          {config.userName && (
-            <span className="max-w-[90px] truncate rounded bg-black/20 px-2 py-0.5 text-[10.5px] font-semibold text-white">
-              {config.userName}
-            </span>
-          )}
-          <FlagBadge language={targetLangObj} compact />
-        </div>
-      </div>
-
-      {/* Scroll-free Vertical Body — Allergies Dominate */}
-      <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-hidden px-4 py-3">
-        {/* Hero Allergen Showcase (fills primary vertical space) */}
-        <div
-          className="flex flex-1 flex-col justify-center rounded-xl border px-4 py-3"
-          style={{
-            backgroundColor: '#faf9f6',
-            borderColor: '#e7e5e0',
-            borderInlineStartWidth: '4.5px',
-            borderInlineStartColor: palette.headerBg,
-          }}
-        >
-          <p className="text-[13px] font-semibold text-[#57534e]">
-            {targetLocale.phrases.statementPrefix[config.severity]}
-          </p>
-
-          {phoneCount === 0 ? (
-            <div className="mt-2.5 rounded-xl border border-dashed border-[#d6d3cd] bg-white/70 px-4 py-4 text-center text-sm font-medium text-[#78716c]">
-              —
-            </div>
-          ) : isSinglePhone ? (
-            <div className="mt-3 flex items-center gap-3.5">
-              <div
-                className="flex shrink-0 items-center justify-center rounded-2xl border-2 bg-white"
-                style={{
-                  width: hasPhoneDetails ? '56px' : '66px',
-                  height: hasPhoneDetails ? '56px' : '66px',
                   borderColor: palette.softBorder,
                   color: palette.headerBg,
                 }}
@@ -991,32 +313,39 @@ export function CardRenderer({
               >
                 <AllergenVectorIcon
                   id={allergenEntries[0].id || 'peanut'}
-                  size={hasPhoneDetails ? 30 : 36}
+                  size={hasDetails ? 26 : 32}
                 />
               </div>
-              <p
+              <div
                 className="min-w-0 flex-1 font-extrabold tracking-tight text-[#18181b]"
-                style={{ fontSize: hasPhoneDetails ? '27px' : '34px', lineHeight: 1.12 }}
+                style={{
+                  fontSize: hasDetails ? '24px' : '32px',
+                  lineHeight: 1.1,
+                }}
               >
                 {allergenEntries[0].label}
-              </p>
+              </div>
             </div>
           ) : (
-            <div className={`mt-2.5 flex flex-wrap ${phoneCount >= 9 ? 'gap-1.5' : 'gap-2'}`}>
+            <div className={`mt-2 flex flex-wrap ${count >= 9 ? 'gap-1' : 'gap-1.5'}`}>
               {allergenEntries.map((entry, idx) => (
                 <span
                   key={`${entry.label}-${idx}`}
-                  className={`inline-flex items-center gap-1.5 rounded-lg border bg-white font-extrabold text-[#18181b] shadow-2xs ${phoneChipStyle.pad}`}
+                  className={`inline-flex items-center gap-1.5 rounded-lg border font-extrabold text-[#18181b] ${chipScale.pad}`}
                   style={{
+                    backgroundColor: palette.tileBg,
                     borderColor: palette.softBorder,
-                    borderWidth: '1.5px',
-                    fontSize: phoneChipStyle.fontSize,
+                    fontSize: chipScale.fontSize,
                     lineHeight: 1.15,
                   }}
                 >
                   {entry.id && (
-                    <span className="shrink-0" style={{ color: palette.headerBg }} aria-hidden="true">
-                      <AllergenVectorIcon id={entry.id} size={phoneChipStyle.icon} />
+                    <span
+                      className={`flex shrink-0 items-center justify-center rounded ${chipScale.iconBox}`}
+                      style={{ backgroundColor: palette.softBg, color: palette.headerBg }}
+                      aria-hidden="true"
+                    >
+                      <AllergenVectorIcon id={entry.id} size={chipScale.icon} />
                     </span>
                   )}
                   <span>{entry.label}</span>
@@ -1029,35 +358,34 @@ export function CardRenderer({
             <div
               lang={config.referenceLang}
               dir={refLangObj.dir}
-              className={`mt-2.5 border-t border-[#e7e5e0] pt-2 text-[11.5px] text-[#57534e] ${refScriptClass}`}
+              className={`mt-2 flex items-baseline gap-1.5 border-t border-[#efede8] pt-1.5 text-[12.5px] leading-snug text-[#57534e] ${refScriptClass}`}
             >
-              <span className="mr-1.5 rounded bg-[#eef5f2] px-1.5 py-0.5 text-[10px] font-bold text-[#143b2f]">
+              <span className="shrink-0 rounded bg-[#eef5f2] px-1.5 py-0.5 text-[11px] font-bold text-[#143b2f]">
                 {refLangObj.nativeName}
               </span>
-              <span className="font-semibold text-[#18181b]">{refHeadlineText}</span>
+              <span className="truncate font-semibold text-[#18181b]">{refHeadlineText}</span>
             </div>
           )}
         </div>
 
-        {/* Specific Avoid List */}
-        {hasPhoneDetails && (
-          <div className="rounded-xl border border-[#e7e5e0] bg-white px-4 py-3">
+        {/* Hairline-Separated Secondary Band (Details OR Chef Confirmation) */}
+        {hasDetails ? (
+          <div className="shrink-0 border-t border-[#e7e5e0] bg-[#faf9f6] px-4 py-1.5">
             <div
-              className="mb-1.5 flex items-center gap-1.5 text-[10.5px] font-extrabold tracking-wider uppercase"
-              style={{ color: palette.badgeText }}
+              className="mb-1 font-extrabold tracking-wider uppercase"
+              style={{ color: palette.badgeText, fontSize: '11px' }}
             >
-              <span
-                className="inline-block h-1.5 w-1.5 rounded-full"
-                style={{ backgroundColor: palette.dot }}
-                aria-hidden="true"
-              />
-              <span>{targetLocale.phrases.avoidHeading}</span>
+              {targetLocale.phrases.avoidHeading}
             </div>
-            <div className="grid grid-cols-2 gap-x-3 gap-y-1">
-              {phoneDetails.map((item, i) => (
-                <div key={i} className="flex items-center gap-1.5 truncate text-xs font-semibold text-[#18181b]">
+            <div className="grid grid-cols-2 gap-x-3 gap-y-0.5">
+              {visibleDetails.map((item, i) => (
+                <div
+                  key={i}
+                  className="flex items-center gap-1.5 truncate font-semibold text-[#18181b]"
+                  style={{ fontSize: '12.5px', lineHeight: 1.26 }}
+                >
                   <span
-                    className="h-1 w-1 shrink-0 rounded-full"
+                    className="h-1.5 w-1.5 shrink-0 rounded-full"
                     style={{ backgroundColor: palette.dot }}
                     aria-hidden="true"
                   />
@@ -1066,70 +394,795 @@ export function CardRenderer({
               ))}
             </div>
           </div>
+        ) : (
+          <div
+            className={`flex shrink-0 items-center gap-2 border-t border-[#e7e5e0] bg-[#faf9f6] px-4 ${
+              count <= 4 ? 'py-2.5' : 'py-2'
+            }`}
+          >
+            <UtensilsCrossed
+              size={count <= 4 ? 15 : 14}
+              className="shrink-0 text-[#1b4d3e]"
+              aria-hidden="true"
+            />
+            <span
+              className={`leading-snug font-semibold text-[#44403c] ${
+                count <= 4 ? 'text-[13.5px]' : 'text-[12.5px]'
+              }`}
+            >
+              {targetLocale.phrases.chefConfirm}
+            </span>
+          </div>
         )}
 
-        {/* Kitchen Safety Rules */}
-        {config.kitchenRules.length > 0 && (
-          <div className="rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-4 py-2.5">
-            <div className="mb-1.5 flex items-center gap-1.5 text-[10.5px] font-extrabold tracking-wider text-[#57534e] uppercase">
-              <ShieldAlert size={12} className="text-[#1b4d3e]" aria-hidden="true" />
-              <span>{targetLocale.phrases.kitchenRulesHeading}</span>
+        {/* Full-Bleed Anchored Severity Warning Footer */}
+        <div
+          className={`shrink-0 border-t px-4 text-center font-extrabold ${
+            !hasDetails && count <= 4 ? 'py-2.5' : 'py-1.5'
+          }`}
+          style={{
+            backgroundColor: palette.softBg,
+            borderTopColor: palette.softBorder,
+            color: palette.badgeText,
+            fontSize: !hasDetails && count <= 4 ? '14px' : '12.5px',
+            lineHeight: 1.25,
+          }}
+        >
+          {targetLocale.phrases.severityWarning[config.severity]}
+        </div>
+      </div>
+    );
+  }
+
+  // =========================================================================
+  // 2. WALLET CARD — BACK (514 x 324) — Two-Column Precision Protocol Pass
+  // =========================================================================
+  if (variant === 'wallet' && side === 'back') {
+    const visibleRules = config.kitchenRules.slice(0, 6);
+    const ruleCount = visibleRules.length;
+    const hasQr = config.includeQr && Boolean(qrUrl);
+
+    const visualLen = (str: string) =>
+      Array.from(str).reduce((sum, ch) => sum + (ch.charCodeAt(0) > 0x2e7f ? 1.65 : 1), 0);
+    const maxRuleVisualLen = visibleRules.reduce(
+      (max, id) => Math.max(max, visualLen(targetLocale.kitchenRules[id] || '')),
+      0
+    );
+
+    // Only step down font size when the actual rule text needs horizontal room (e.g. long rules beside QR)
+    const walletRuleScale =
+      ruleCount <= 2
+        ? {
+            fontSize: hasQr && maxRuleVisualLen > 34 ? '15.5px' : '17.5px',
+            iconBox: 'h-7 w-7',
+            icon: 16,
+          }
+        : ruleCount === 3
+        ? {
+            fontSize: hasQr && maxRuleVisualLen > 36 ? '14.5px' : '16px',
+            iconBox: 'h-7 w-7',
+            icon: 15,
+          }
+        : ruleCount === 4
+        ? {
+            fontSize:
+              hasQr && maxRuleVisualLen > 38
+                ? '13px'
+                : !hasQr && maxRuleVisualLen > 48
+                ? '14px'
+                : '15px',
+            iconBox: 'h-6 w-6',
+            icon: 14,
+          }
+        : ruleCount === 5
+        ? {
+            fontSize:
+              hasQr && maxRuleVisualLen > 38
+                ? '12px'
+                : !hasQr && maxRuleVisualLen > 48
+                ? '13px'
+                : '14px',
+            iconBox: 'h-5 w-5',
+            icon: 13,
+          }
+        : {
+            fontSize:
+              hasQr && maxRuleVisualLen > 36
+                ? '11.5px'
+                : !hasQr && maxRuleVisualLen > 46
+                ? '12.5px'
+                : '13.5px',
+            iconBox: 'h-5 w-5',
+            icon: 12,
+          };
+
+    return (
+      <div
+        lang={config.targetLang}
+        dir={targetLangObj.dir}
+        className={`relative flex flex-col overflow-hidden rounded-xl border border-[#14241e] bg-white text-[#18181b] select-none ${scriptClass}`}
+        style={{
+          width: `${dims.width}px`,
+          height: `${dims.height}px`,
+          borderWidth: '1.5px',
+          boxSizing: 'border-box',
+        }}
+      >
+        {/* Deep Botanical-Black Header */}
+        <div className="flex shrink-0 items-center justify-between gap-2 bg-[#14241e] px-4 py-2 text-white">
+          <div className="flex min-w-0 items-center gap-2 text-[13px] font-extrabold tracking-wider uppercase">
+            <ShieldAlert size={14} className="shrink-0 text-[#86efac]" aria-hidden="true" />
+            <span className="truncate">{targetLocale.phrases.kitchenRulesHeading}</span>
+          </div>
+          <span className="shrink-0 text-[11px] font-bold tracking-wide text-[#bbf7d0]">
+            {brandName}.org
+          </span>
+        </div>
+
+        {/* Main Split Grid — Rules Fill Available Height & Scale Typography */}
+        <div className="flex min-h-0 flex-1 overflow-hidden">
+          <div className="flex min-w-0 flex-1 flex-col divide-y divide-[#efede8] overflow-hidden px-4">
+            {visibleRules.map((ruleId) => (
+              <div key={ruleId} className="flex flex-1 items-center gap-2.5 py-0.5">
+                <span
+                  className={`flex shrink-0 items-center justify-center rounded bg-[#eef5f2] text-[#1b4d3e] ${walletRuleScale.iconBox}`}
+                  aria-hidden="true"
+                >
+                  <KitchenRuleVectorIcon id={ruleId} size={walletRuleScale.icon} />
+                </span>
+                <span
+                  className="min-w-0 flex-1 leading-tight font-semibold text-[#18181b]"
+                  style={{ fontSize: walletRuleScale.fontSize }}
+                >
+                  {targetLocale.kitchenRules[ruleId]}
+                </span>
+              </div>
+            ))}
+          </div>
+
+          {config.includeQr && qrUrl && (
+            <div className="flex w-[112px] shrink-0 flex-col items-center justify-center border-s border-[#e7e5e0] bg-[#faf9f6] px-2 py-2 text-center">
+              <div className="rounded border border-[#e7e5e0] bg-white p-1">
+                <QrSvg url={qrUrl} size={68} />
+              </div>
+              <span className="mt-1.5 text-[10.5px] leading-tight font-semibold text-[#57534e]">
+                {targetLocale.phrases.scanQrLabel}
+              </span>
+              <span className="mt-1 rounded bg-[#14241e] px-1.5 py-0.5 text-[10px] font-bold text-[#bbf7d0]">
+                28 languages
+              </span>
             </div>
-            <div className="divide-y divide-[#efede8]">
-              {config.kitchenRules.slice(0, 4).map((ruleId) => (
-                <div key={ruleId} className="flex items-center gap-2 py-1.5 text-xs font-semibold text-[#18181b]">
+          )}
+        </div>
+
+        {/* Full-Width Single-Line Emergency & EpiPen Strip */}
+        {hasEmergencyOrEpipen && (
+          <div
+            className="flex shrink-0 items-center gap-2 border-t px-4 py-1.5 text-[12px] leading-none font-bold"
+            style={{
+              backgroundColor: palette.softBg,
+              borderTopColor: palette.softBorder,
+              color: palette.badgeText,
+            }}
+          >
+            <PhoneCall size={13} className="shrink-0" aria-hidden="true" />
+            <span className="min-w-0 flex-1 truncate whitespace-nowrap text-[#18181b]">
+              {emergencySummary}
+            </span>
+          </div>
+        )}
+
+        {/* Grounded Full-Bleed Footer */}
+        <div className="flex shrink-0 items-center justify-between border-t border-[#e7e5e0] bg-[#f5f4f0] px-4 py-1.5 text-[12px] font-semibold text-[#57534e]">
+          <span className="truncate">{targetLocale.phrases.thankYou}</span>
+          <span className="shrink-0 font-bold text-[#44403c]">{targetLocale.phrases.backLabel}</span>
+        </div>
+      </div>
+    );
+  }
+
+  // =========================================================================
+  // 3. A6 KITCHEN CARD — FRONT (525 x 740) — High-Visibility Chef Pass
+  // =========================================================================
+  if (variant === 'a6' && side === 'front') {
+    const visibleDetails = detailItems.slice(0, 16);
+    const hasDetails = visibleDetails.length > 0;
+    const count = allergenEntries.length;
+    const isSingle = count === 1;
+
+    const a6GridCols = count <= 4 ? 'grid-cols-1' : 'grid-cols-2';
+    const a6ItemStyle =
+      count <= 3
+        ? {
+            fontSize: hasDetails ? '22px' : '27px',
+            pad: hasDetails ? 'px-4 py-3' : 'px-4 py-3.5',
+            iconBox: hasDetails ? 'h-10 w-10' : 'h-12 w-12',
+            icon: hasDetails ? 21 : 25,
+          }
+        : count === 4
+        ? {
+            fontSize: hasDetails ? '18.5px' : '22px',
+            pad: 'px-3.5 py-2.5',
+            iconBox: 'h-9 w-9',
+            icon: 19,
+          }
+        : count <= 8
+        ? {
+            fontSize: hasDetails ? '14.5px' : '17px',
+            pad: 'px-3 py-2',
+            iconBox: 'h-8 w-8',
+            icon: 17,
+          }
+        : count <= 12
+        ? {
+            fontSize: hasDetails ? '13px' : '14.5px',
+            pad: 'px-2.5 py-1.5',
+            iconBox: 'h-7 w-7',
+            icon: 15,
+          }
+        : {
+            fontSize: '12px',
+            pad: 'px-2 py-1',
+            iconBox: 'h-6 w-6',
+            icon: 13,
+          };
+
+    return (
+      <div
+        lang={config.targetLang}
+        dir={targetLangObj.dir}
+        className={`flex flex-col overflow-hidden rounded-2xl border bg-white text-[#18181b] select-none ${scriptClass}`}
+        style={{
+          width: `${dims.width}px`,
+          height: `${dims.height}px`,
+          borderColor: palette.headerBg,
+          borderWidth: '1.5px',
+          boxSizing: 'border-box',
+        }}
+      >
+        {/* Full-Bleed Chef Alert Header */}
+        <div
+          className="flex shrink-0 items-center justify-between gap-3 px-6 py-4 text-white"
+          style={{ backgroundColor: palette.headerBg }}
+        >
+          <div className="flex min-w-0 items-center gap-2.5">
+            <AlertTriangle size={21} className="shrink-0" strokeWidth={2.5} aria-hidden="true" />
+            <span className="truncate text-[16.5px] font-extrabold tracking-wider uppercase">
+              {targetLocale.phrases.alertBanner[config.severity]}
+            </span>
+          </div>
+          <div className="flex shrink-0 items-center gap-2">
+            {config.userName && (
+              <span
+                className="max-w-[120px] truncate rounded bg-white/15 px-2.5 py-1 text-[13px] font-bold"
+                style={{ color: palette.headerSub }}
+              >
+                {config.userName}
+              </span>
+            )}
+            <FlagBadge language={targetLangObj} />
+          </div>
+        </div>
+
+        {/* Direct-on-Paper Allergen Hero Zone */}
+        <div className="flex min-h-0 flex-1 flex-col justify-center px-6 py-5">
+          <p className="text-[16.5px] font-semibold text-[#57534e]">
+            {targetLocale.phrases.statementPrefix[config.severity]}
+          </p>
+
+          {count === 0 ? (
+            <div className="mt-4 flex items-center gap-4">
+              <div
+                className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-dashed border-[#d6d3cd] text-[#a8a29e]"
+                aria-hidden="true"
+              >
+                <ShieldAlert size={28} />
+              </div>
+              <span className="text-xl font-semibold text-[#a8a29e]">—</span>
+            </div>
+          ) : isSingle ? (
+            <div className="mt-4 flex items-center gap-5">
+              <div
+                className="flex shrink-0 items-center justify-center rounded-2xl border"
+                style={{
+                  width: hasDetails ? '72px' : '88px',
+                  height: hasDetails ? '72px' : '88px',
+                  backgroundColor: palette.softBg,
+                  borderColor: palette.softBorder,
+                  color: palette.headerBg,
+                }}
+                aria-hidden="true"
+              >
+                <AllergenVectorIcon
+                  id={allergenEntries[0].id || 'peanut'}
+                  size={hasDetails ? 38 : 48}
+                />
+              </div>
+              <p
+                className="min-w-0 flex-1 font-extrabold tracking-tight text-[#18181b]"
+                style={{ fontSize: hasDetails ? '32px' : '42px', lineHeight: 1.08 }}
+              >
+                {allergenEntries[0].label}
+              </p>
+            </div>
+          ) : (
+            <div className={`mt-3.5 grid gap-2.5 ${a6GridCols}`}>
+              {allergenEntries.map((entry, idx) => (
+                <div
+                  key={`${entry.label}-${idx}`}
+                  className={`flex items-center gap-3 rounded-xl border ${a6ItemStyle.pad}`}
+                  style={{
+                    backgroundColor: palette.tileBg,
+                    borderColor: palette.softBorder,
+                  }}
+                >
+                  {entry.id && (
+                    <span
+                      className={`flex shrink-0 items-center justify-center rounded-lg ${a6ItemStyle.iconBox}`}
+                      style={{ backgroundColor: palette.softBg, color: palette.headerBg }}
+                      aria-hidden="true"
+                    >
+                      <AllergenVectorIcon id={entry.id} size={a6ItemStyle.icon} />
+                    </span>
+                  )}
                   <span
-                    className="flex h-5 w-5 shrink-0 items-center justify-center rounded bg-[#eef5f2] text-[#1b4d3e]"
-                    aria-hidden="true"
+                    className="truncate font-extrabold text-[#18181b]"
+                    style={{ fontSize: a6ItemStyle.fontSize, lineHeight: 1.15 }}
                   >
-                    <KitchenRuleVectorIcon id={ruleId} size={12} />
+                    {entry.label}
                   </span>
-                  <span className="truncate">{targetLocale.kitchenRules[ruleId]}</span>
                 </div>
               ))}
             </div>
+          )}
+
+          {showBilingual && refLocale && (
+            <div
+              lang={config.referenceLang}
+              dir={refLangObj.dir}
+              className={`mt-4 border-t border-[#efede8] pt-3 text-[14px] text-[#57534e] ${refScriptClass}`}
+            >
+              <span className="mr-1.5 rounded bg-[#eef5f2] px-1.5 py-0.5 text-[12px] font-bold text-[#143b2f]">
+                {refLangObj.nativeName}
+              </span>
+              <span>{refLocale.phrases.statementPrefix[config.severity]} </span>
+              <span className="font-bold text-[#18181b]">{refHeadlineText}</span>
+            </div>
+          )}
+        </div>
+
+        {/* Hairline-Separated Specific Avoid Band */}
+        {hasDetails && (
+          <div className="shrink-0 border-t border-[#e7e5e0] bg-[#faf9f6] px-6 py-3.5">
+            <div
+              className="mb-2 text-[12.5px] font-extrabold tracking-wider uppercase"
+              style={{ color: palette.badgeText }}
+            >
+              {targetLocale.phrases.avoidHeading}
+            </div>
+            <div className="grid grid-cols-2 gap-x-4 gap-y-1.5">
+              {visibleDetails.map((item, i) => (
+                <div
+                  key={i}
+                  className="flex items-center gap-2 text-[15px] leading-snug font-semibold text-[#18181b]"
+                >
+                  <span
+                    className="h-1.5 w-1.5 shrink-0 rounded-full"
+                    style={{ backgroundColor: palette.dot }}
+                    aria-hidden="true"
+                  />
+                  <span className="truncate">{item}</span>
+                </div>
+              ))}
+            </div>
+            {showBilingual && refDetailItems.length > 0 && (
+              <div
+                lang={config.referenceLang}
+                dir={refLangObj.dir}
+                className={`mt-2.5 border-t border-[#e7e5e0] pt-2 text-[13px] text-[#57534e] ${refScriptClass}`}
+              >
+                <span className="font-bold text-[#1b4d3e]">{refLangObj.nativeName}: </span>
+                <span>{refDetailItems.slice(0, 12).join(' · ')}</span>
+              </div>
+            )}
           </div>
         )}
 
-        {/* Emergency Contact & EpiPen */}
-        {hasEmergencyOrEpipen && (
-          <div
-            className="flex items-center gap-2 rounded-xl border px-3.5 py-2.5 text-xs font-bold"
-            style={{
-              backgroundColor: palette.softBg,
-              borderColor: palette.softBorder,
-              color: palette.badgeText,
-            }}
+        {/* Hairline-Separated Chef Confirmation Strip */}
+        <div
+          className={`flex shrink-0 items-center gap-3 border-t border-[#e7e5e0] bg-white px-6 ${
+            !hasDetails && count <= 4 ? 'py-3.5' : 'py-3'
+          }`}
+        >
+          <UtensilsCrossed
+            size={!hasDetails && count <= 4 ? 19 : 17}
+            className="shrink-0 text-[#1b4d3e]"
+            aria-hidden="true"
+          />
+          <p
+            className={`leading-snug font-semibold text-[#44403c] ${
+              !hasDetails && count <= 4 ? 'text-[17px]' : 'text-[15px]'
+            }`}
           >
-            <PhoneCall size={14} className="shrink-0" aria-hidden="true" />
-            <span className="truncate text-[#18181b]">{emergencySummary}</span>
-          </div>
-        )}
+            {targetLocale.phrases.chefConfirm}
+          </p>
+        </div>
 
-        {/* Bottom Warning + Optional QR */}
-        <div className="flex items-center justify-between gap-3">
-          <div
-            className="flex-1 rounded-xl border px-3.5 py-2.5 text-xs leading-snug font-bold"
-            style={{
-              backgroundColor: palette.softBg,
-              borderColor: palette.softBorder,
-              color: palette.badgeText,
-            }}
-          >
-            {targetLocale.phrases.severityWarning[config.severity]}
+        {/* Full-Bleed Anchored Severity Warning Footer */}
+        <div
+          className={`shrink-0 border-t px-6 text-center font-extrabold ${
+            !hasDetails && count <= 4 ? 'py-4 text-[18px]' : 'py-3.5 text-[16px]'
+          }`}
+          style={{
+            backgroundColor: palette.softBg,
+            borderTopColor: palette.softBorder,
+            color: palette.badgeText,
+          }}
+        >
+          {targetLocale.phrases.severityWarning[config.severity]}
+        </div>
+      </div>
+    );
+  }
+
+  // =========================================================================
+  // 4. A6 KITCHEN CARD — BACK (525 x 740) — Full-Bleed Protocol Sheet
+  // =========================================================================
+  if (variant === 'a6' && side === 'back') {
+    const a6RuleCount = config.kitchenRules.length;
+    const a6RuleScale =
+      a6RuleCount <= 2
+        ? { fontSize: '22px', iconBox: 'h-11 w-11', icon: 22 }
+        : a6RuleCount <= 4
+        ? { fontSize: '19.5px', iconBox: 'h-10 w-10', icon: 20 }
+        : { fontSize: '17px', iconBox: 'h-8 w-8', icon: 17 };
+
+    return (
+      <div
+        lang={config.targetLang}
+        dir={targetLangObj.dir}
+        className={`flex flex-col overflow-hidden rounded-2xl border border-[#14241e] bg-white text-[#18181b] select-none ${scriptClass}`}
+        style={{
+          width: `${dims.width}px`,
+          height: `${dims.height}px`,
+          borderWidth: '1.5px',
+          boxSizing: 'border-box',
+        }}
+      >
+        {/* Deep Botanical-Black Header */}
+        <div className="flex shrink-0 items-center justify-between gap-3 bg-[#14241e] px-6 py-4 text-white">
+          <div className="flex min-w-0 items-center gap-2 text-[15.5px] font-extrabold tracking-wider uppercase">
+            <ShieldAlert size={18} className="shrink-0 text-[#86efac]" aria-hidden="true" />
+            <span className="truncate">{targetLocale.phrases.kitchenRulesHeading}</span>
+          </div>
+          <FlagBadge language={targetLangObj} />
+        </div>
+
+        {/* Direct-on-Paper Kitchen Protocol Checklist (Fills Available Height & Scales) */}
+        <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+          <div className="flex min-h-0 flex-1 flex-col divide-y divide-[#efede8] px-6 py-2">
+            {config.kitchenRules.map((ruleId) => (
+              <div key={ruleId} className="flex flex-1 items-center gap-3.5 py-2">
+                <div
+                  className={`flex shrink-0 items-center justify-center rounded-lg bg-[#eef5f2] text-[#1b4d3e] ${a6RuleScale.iconBox}`}
+                >
+                  <KitchenRuleVectorIcon id={ruleId} size={a6RuleScale.icon} />
+                </div>
+                <span
+                  className="min-w-0 flex-1 leading-snug font-semibold text-[#18181b]"
+                  style={{ fontSize: a6RuleScale.fontSize }}
+                >
+                  {targetLocale.kitchenRules[ruleId]}
+                </span>
+              </div>
+            ))}
+          </div>
+
+          {hasEmergencyOrEpipen && (
+            <div
+              className="shrink-0 border-t px-6 py-3.5"
+              style={{
+                backgroundColor: palette.softBg,
+                borderTopColor: palette.softBorder,
+                color: palette.badgeText,
+              }}
+            >
+              <div className="flex items-center gap-1.5 text-[12px] font-extrabold tracking-wider uppercase">
+                <PhoneCall size={14} aria-hidden="true" />
+                <span>{targetLocale.phrases.emergencyHeading}</span>
+              </div>
+              {config.emergencyInfo && (
+                <p className="mt-1 text-[15.5px] font-bold text-[#18181b]">
+                  {config.emergencyInfo}
+                </p>
+              )}
+              {config.epipenInfo && (
+                <p className="mt-0.5 text-[15px] font-semibold text-[#18181b]">
+                  {config.epipenInfo}
+                </p>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* Grounded Full-Bleed Gratitude + QR Bar */}
+        <div className="flex shrink-0 items-center justify-between gap-4 border-t border-[#e7e5e0] bg-[#f5f4f0] px-6 py-3.5">
+          <div>
+            <p className="text-[15px] font-bold text-[#18181b]">{targetLocale.phrases.thankYou}</p>
+            <p className="mt-0.5 text-[13px] font-medium text-[#78716c]">
+              {brandName}.org • {targetLocale.phrases.backLabel}
+            </p>
           </div>
           {config.includeQr && qrUrl && (
-            <div className="shrink-0 rounded-xl border border-[#e7e5e0] bg-white p-1.5">
+            <div className="flex items-center gap-2.5 rounded-lg border border-[#e7e5e0] bg-white px-2.5 py-1.5">
               <QrSvg url={qrUrl} size={62} />
+              <div className="max-w-[105px]">
+                <span className="block text-[11px] leading-tight font-semibold text-[#57534e]">
+                  {targetLocale.phrases.scanQrLabel}
+                </span>
+                <span className="mt-1 inline-block rounded bg-[#14241e] px-1.5 py-0.5 text-[10px] font-bold text-[#bbf7d0]">
+                  28 languages
+                </span>
+              </div>
             </div>
           )}
         </div>
       </div>
+    );
+  }
 
-      {/* Bottom Brand & Thank-You Strip */}
-      <div className="flex items-center justify-between border-t border-[#e7e5e0] bg-[#f5f4f0] px-5 py-2.5 text-[11px] font-semibold text-[#57534e]">
+  // =========================================================================
+  // 5. PHONE SCREEN 9:16 VERTICAL (450 x 800) — Full-Bleed Digital Pass
+  // =========================================================================
+  const phoneDetails = detailItems.slice(0, 12);
+  const hasPhoneDetails = phoneDetails.length > 0;
+  const phoneCount = allergenEntries.length;
+  const isSinglePhone = phoneCount === 1;
+
+  const phoneChipStyle =
+    phoneCount <= 3
+      ? {
+          fontSize: hasPhoneDetails ? '17.5px' : '20px',
+          pad: 'px-3 py-2',
+          iconBox: 'h-7 w-7',
+          icon: 18,
+        }
+      : phoneCount <= 6
+      ? {
+          fontSize: hasPhoneDetails ? '14.5px' : '16.5px',
+          pad: 'px-2.5 py-1.5',
+          iconBox: 'h-6 w-6',
+          icon: 15,
+        }
+      : phoneCount <= 10
+      ? {
+          fontSize: hasPhoneDetails ? '12.5px' : '14px',
+          pad: 'px-2.5 py-1',
+          iconBox: 'h-5 w-5',
+          icon: 13,
+        }
+      : {
+          fontSize: '12px',
+          pad: 'px-2 py-1',
+          iconBox: 'h-4 w-4',
+          icon: 11,
+        };
+
+  return (
+    <div
+      lang={config.targetLang}
+      dir={targetLangObj.dir}
+      className={`flex flex-col overflow-hidden rounded-2xl border bg-white text-[#18181b] select-none ${scriptClass}`}
+      style={{
+        width: `${dims.width}px`,
+        height: `${dims.height}px`,
+        borderColor: palette.headerBg,
+        borderWidth: '1.5px',
+        boxSizing: 'border-box',
+      }}
+    >
+      {/* Full-Bleed Alert Header */}
+      <div
+        className="flex shrink-0 items-center justify-between gap-2 px-5 py-3.5 text-white"
+        style={{ backgroundColor: palette.headerBg }}
+      >
+        <div className="flex min-w-0 items-center gap-2">
+          <AlertTriangle size={18} className="shrink-0" strokeWidth={2.5} aria-hidden="true" />
+          <span className="truncate text-[15px] font-extrabold tracking-wider uppercase">
+            {targetLocale.phrases.alertBanner[config.severity]}
+          </span>
+        </div>
+        <div className="flex shrink-0 items-center gap-1.5">
+          {config.userName && (
+            <span
+              className="max-w-[90px] truncate rounded bg-white/15 px-2 py-0.5 text-[12px] font-bold"
+              style={{ color: palette.headerSub }}
+            >
+              {config.userName}
+            </span>
+          )}
+          <FlagBadge language={targetLangObj} compact />
+        </div>
+      </div>
+
+      {/* Direct-on-Paper Allergen Hero Zone */}
+      <div className="flex min-h-0 flex-1 flex-col justify-center overflow-hidden px-5 py-4">
+        <p className="text-[15.5px] font-semibold text-[#57534e]">
+          {targetLocale.phrases.statementPrefix[config.severity]}
+        </p>
+
+        {phoneCount === 0 ? (
+          <div className="mt-3 flex items-center gap-3.5">
+            <div
+              className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-dashed border-[#d6d3cd] text-[#a8a29e]"
+              aria-hidden="true"
+            >
+              <ShieldAlert size={24} />
+            </div>
+            <span className="text-lg font-semibold text-[#a8a29e]">—</span>
+          </div>
+        ) : isSinglePhone ? (
+          <div className="mt-3 flex items-center gap-4">
+            <div
+              className="flex shrink-0 items-center justify-center rounded-2xl border"
+              style={{
+                width: hasPhoneDetails ? '58px' : '70px',
+                height: hasPhoneDetails ? '58px' : '70px',
+                backgroundColor: palette.softBg,
+                borderColor: palette.softBorder,
+                color: palette.headerBg,
+              }}
+              aria-hidden="true"
+            >
+              <AllergenVectorIcon
+                id={allergenEntries[0].id || 'peanut'}
+                size={hasPhoneDetails ? 32 : 38}
+              />
+            </div>
+            <p
+              className="min-w-0 flex-1 font-extrabold tracking-tight text-[#18181b]"
+              style={{ fontSize: hasPhoneDetails ? '28px' : '36px', lineHeight: 1.1 }}
+            >
+              {allergenEntries[0].label}
+            </p>
+          </div>
+        ) : (
+          <div className={`mt-3 flex flex-wrap ${phoneCount >= 9 ? 'gap-1.5' : 'gap-2'}`}>
+            {allergenEntries.map((entry, idx) => (
+              <span
+                key={`${entry.label}-${idx}`}
+                className={`inline-flex items-center gap-1.5 rounded-lg border font-extrabold text-[#18181b] ${phoneChipStyle.pad}`}
+                style={{
+                  backgroundColor: palette.tileBg,
+                  borderColor: palette.softBorder,
+                  fontSize: phoneChipStyle.fontSize,
+                  lineHeight: 1.15,
+                }}
+              >
+                {entry.id && (
+                  <span
+                    className={`flex shrink-0 items-center justify-center rounded ${phoneChipStyle.iconBox}`}
+                    style={{ backgroundColor: palette.softBg, color: palette.headerBg }}
+                    aria-hidden="true"
+                  >
+                    <AllergenVectorIcon id={entry.id} size={phoneChipStyle.icon} />
+                  </span>
+                )}
+                <span>{entry.label}</span>
+              </span>
+            ))}
+          </div>
+        )}
+
+        {showBilingual && refLocale && (
+          <div
+            lang={config.referenceLang}
+            dir={refLangObj.dir}
+            className={`mt-3 border-t border-[#efede8] pt-2 text-[13.5px] text-[#57534e] ${refScriptClass}`}
+          >
+            <span className="mr-1.5 rounded bg-[#eef5f2] px-1.5 py-0.5 text-[11.5px] font-bold text-[#143b2f]">
+              {refLangObj.nativeName}
+            </span>
+            <span className="font-semibold text-[#18181b]">{refHeadlineText}</span>
+          </div>
+        )}
+      </div>
+
+      {/* Hairline-Separated Specific Avoid Band */}
+      {hasPhoneDetails && (
+        <div className="shrink-0 border-t border-[#e7e5e0] bg-[#faf9f6] px-5 py-2.5">
+          <div
+            className="mb-1.5 text-[12px] font-extrabold tracking-wider uppercase"
+            style={{ color: palette.badgeText }}
+          >
+            {targetLocale.phrases.avoidHeading}
+          </div>
+          <div className="grid grid-cols-2 gap-x-3 gap-y-1">
+            {phoneDetails.map((item, i) => (
+              <div key={i} className="flex items-center gap-1.5 truncate text-[14px] font-semibold text-[#18181b]">
+                <span
+                  className="h-1.5 w-1.5 shrink-0 rounded-full"
+                  style={{ backgroundColor: palette.dot }}
+                  aria-hidden="true"
+                />
+                <span className="truncate">{item}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Hairline-Separated Kitchen Rules Band */}
+      {config.kitchenRules.length > 0 && (
+        <div className="shrink-0 border-t border-[#e7e5e0] bg-white px-5 py-2.5">
+          <div className="mb-1 flex items-center gap-1.5 text-[12px] font-extrabold tracking-wider text-[#143b2f] uppercase">
+            <ShieldAlert size={13} className="text-[#1b4d3e]" aria-hidden="true" />
+            <span>{targetLocale.phrases.kitchenRulesHeading}</span>
+          </div>
+          <div className="divide-y divide-[#efede8]">
+            {config.kitchenRules.slice(0, 4).map((ruleId) => (
+              <div key={ruleId} className="flex items-center gap-2 py-1.5 text-[14px] font-semibold text-[#18181b]">
+                <span
+                  className="flex h-5 w-5 shrink-0 items-center justify-center rounded bg-[#eef5f2] text-[#1b4d3e]"
+                  aria-hidden="true"
+                >
+                  <KitchenRuleVectorIcon id={ruleId} size={13} />
+                </span>
+                <span className="truncate">{targetLocale.kitchenRules[ruleId]}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Full-Bleed Emergency & EpiPen Band */}
+      {hasEmergencyOrEpipen && (
+        <div
+          className="flex shrink-0 items-center gap-2 border-t px-5 py-2.5 text-[14px] font-bold"
+          style={{
+            backgroundColor: palette.softBg,
+            borderTopColor: palette.softBorder,
+            color: palette.badgeText,
+          }}
+        >
+          <PhoneCall size={15} className="shrink-0" aria-hidden="true" />
+          <span className="truncate text-[#18181b]">{emergencySummary}</span>
+        </div>
+      )}
+
+      {/* Full-Bleed Severity Warning + Optional QR Band */}
+      <div
+        className={`flex shrink-0 items-center justify-between gap-3 border-t px-5 ${
+          !hasPhoneDetails && phoneCount <= 4 ? 'py-3.5' : 'py-2.5'
+        }`}
+        style={{
+          backgroundColor: palette.softBg,
+          borderTopColor: palette.softBorder,
+          color: palette.badgeText,
+        }}
+      >
+        <p
+          className={`flex-1 leading-snug font-extrabold ${
+            !hasPhoneDetails && phoneCount <= 4 ? 'text-[15.5px]' : 'text-[13.5px]'
+          }`}
+        >
+          {targetLocale.phrases.severityWarning[config.severity]}
+        </p>
+        {config.includeQr && qrUrl && (
+          <div className="shrink-0 rounded-lg border border-[#e7e5e0] bg-white p-1">
+            <QrSvg url={qrUrl} size={58} />
+          </div>
+        )}
+      </div>
+
+      {/* Grounded Bottom Brand Strip */}
+      <div
+        className={`flex shrink-0 items-center justify-between border-t border-[#e7e5e0] bg-[#f5f4f0] px-5 font-semibold text-[#57534e] ${
+          !hasPhoneDetails && phoneCount <= 4 ? 'py-2.5 text-[14px]' : 'py-2 text-[13px]'
+        }`}
+      >
         <span className="truncate">{targetLocale.phrases.thankYou}</span>
-        <span className="shrink-0 text-[#78716c]">{brandName}.org</span>
+        <span className="shrink-0 font-bold text-[#44403c]">{brandName}.org</span>
       </div>
     </div>
   );

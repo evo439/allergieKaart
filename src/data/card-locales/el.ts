@@ -3,8 +3,8 @@ import type { CardLocale } from './types';
 export const el: CardLocale = {
   phrases: {
     alertBanner: {
-      anaphylaxis: 'ΑΠΕΙΛΗΤΙΚΗ ΓΙΑ ΤΗ ΖΩΗ ΑΛΛΕΡΓΙΑ',
-      severe: 'ΕΙΔΟΠΟΙΗΣΗ ΣΟΒΑΡΗΣ ΑΛΛΕΡΓΙΑΣ',
+      anaphylaxis: 'ΑΠΕΙΛΗΤΙΚΗ ΑΛΛΕΡΓΙΑ',
+      severe: 'ΣΟΒΑΡΗ ΑΛΛΕΡΓΙΑ',
       intolerance: 'ΔΙΑΤΡΟΦΙΚΗ ΔΥΣΑΝΕΞΙΑ',
     },
     statementPrefix: {
@@ -14,7 +14,7 @@ export const el: CardLocale = {
     },
     cannotEat: 'ΔΕΝ ΜΠΟΡΩ να φάω κανένα φαγητό που περιέχει:',
     avoidHeading: 'ΑΠΑΓΟΡΕΥΜΕΝΑ ΣΥΣΤΑΤΙΚΑ ΚΑΙ ΚΡΥΦΕΣ ΠΗΓΕΣ',
-    kitchenRulesHeading: 'Βασικοί κανόνες ασφαλείας στην κουζίνα:',
+    kitchenRulesHeading: 'Κανόνες κουζίνας:',
     severityWarning: {
       anaphylaxis: 'Κίνδυνος θανάτου (αναφυλαξία) ακόμη και από ίχνη, ατμό ή κοινό λάδι.',
       severe: 'Ακόμη και ελάχιστα ίχνη μπορεί να προκαλέσουν σοβαρή αλλεργική αντίδραση.',

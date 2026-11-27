@@ -4,7 +4,7 @@ export const ar: CardLocale = {
   phrases: {
     alertBanner: {
       anaphylaxis: 'حساسية خطيرة تهدد الحياة',
-      severe: 'تحذير من حساسية غذائية شديدة',
+      severe: 'تحذير حساسية شديدة',
       intolerance: 'إشعار عدم تحمل غذائي',
     },
     statementPrefix: {
@@ -14,9 +14,9 @@ export const ar: CardLocale = {
     },
     cannotEat: 'لا أستطيع تناول أي طعام يحتوي على:',
     avoidHeading: 'المكونات الممنوعة والمصادر المخفية',
-    kitchenRulesHeading: 'قواعد السلامة الأساسية في المطبخ:',
+    kitchenRulesHeading: 'قواعد السلامة في المطبخ:',
     severityWarning: {
-      anaphylaxis: 'خطر على الحياة (صدمة تحسسية) حتى من الكميات الضئيلة أو البخار أو الزيت المشترك.',
+      anaphylaxis: 'خطر على الحياة (صدمة تحسسية) حتى من آثار ضئيلة أو البخار أو الزيت المشترك.',
       severe: 'حتى الكميات الضئيلة جداً قد تسبب رد فعل تحسسياً خطيراً.',
       intolerance: 'يرجى تجنب هذه المكونات والتلوث المتبادل لمنع حدوث أعراض مرضية.',
     },

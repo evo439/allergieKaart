@@ -75,6 +75,7 @@ export interface UiLocale {
     emergencyPlaceholder: string;
     epipenLabel: string;
     epipenPlaceholder: string;
+    allowLongerTextLabel: string;
     personalNoteLabel: string;
     personalNotePlaceholder: string;
     translateFieldBtn: string;

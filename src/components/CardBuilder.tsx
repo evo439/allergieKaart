@@ -178,7 +178,26 @@ export function CardBuilder({
     'epipenInfo' | 'personalNote' | null
   >(null);
   const [isTranslatingCustom, setIsTranslatingCustom] = useState(false);
+  const [allowLongerEmergencyText, setAllowLongerEmergencyText] = useState(false);
   const [presetName, setPresetName] = useState('');
+
+  const combinedEmergencyMax = allowLongerEmergencyText ? 220 : 68;
+  const emergencySepLen = config.emergencyInfo && config.epipenInfo ? 3 : 0;
+  const combinedEmergencyLen =
+    config.emergencyInfo.length + config.epipenInfo.length + emergencySepLen;
+
+  const getEmergencyFieldMax = (
+    field: 'emergencyInfo' | 'epipenInfo',
+    current: Pick<CardConfig, 'emergencyInfo' | 'epipenInfo'>,
+    limit: number
+  ) => {
+    const other = field === 'emergencyInfo' ? current.epipenInfo : current.emergencyInfo;
+    const sep = other.length > 0 ? 3 : 0;
+    return Math.max(0, limit - other.length - sep);
+  };
+
+  const emergencyInputMaxLen = getEmergencyFieldMax('emergencyInfo', config, combinedEmergencyMax);
+  const epipenInputMaxLen = getEmergencyFieldMax('epipenInfo', config, combinedEmergencyMax);
   const [savedCards, setSavedCards] = useState<SavedCardPreset[]>([]);
   const [previewFormat, setPreviewFormat] = useState<PreviewFormat>('wallet');
   const [previewSide, setPreviewSide] = useState<PreviewSide>('front');
@@ -296,7 +315,13 @@ export function CardBuilder({
     try {
       const res = await translateCustomTerm(raw, uiLang, config.targetLang);
       if (res.text) {
-        setConfig((prev) => ({ ...prev, [field]: res.text }));
+        setConfig((prev) => {
+          const limit =
+            field === 'epipenInfo'
+              ? getEmergencyFieldMax('epipenInfo', prev, combinedEmergencyMax)
+              : 260;
+          return { ...prev, [field]: res.text.slice(0, limit) };
+        });
         announce(`${res.text}`);
       }
     } finally {
@@ -1114,10 +1139,13 @@ export function CardBuilder({
                   <input
                     id={`${baseId}-emergency`}
                     type="text"
-                    maxLength={140}
+                    maxLength={emergencyInputMaxLen}
                     value={config.emergencyInfo}
                     onChange={(e) =>
-                      setConfig((prev) => ({ ...prev, emergencyInfo: e.target.value }))
+                      setConfig((prev) => {
+                        const max = getEmergencyFieldMax('emergencyInfo', prev, combinedEmergencyMax);
+                        return { ...prev, emergencyInfo: e.target.value.slice(0, max) };
+                      })
                     }
                     placeholder={ui.builder.emergencyPlaceholder}
                     className="w-full rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3.5 py-2.5 text-[15px] text-[#18181b] focus:border-[#1b4d3e] focus:bg-white"
@@ -1148,47 +1176,61 @@ export function CardBuilder({
                   <input
                     id={`${baseId}-epipen`}
                     type="text"
-                    maxLength={140}
+                    maxLength={epipenInputMaxLen}
                     value={config.epipenInfo}
                     onChange={(e) =>
-                      setConfig((prev) => ({ ...prev, epipenInfo: e.target.value }))
+                      setConfig((prev) => {
+                        const max = getEmergencyFieldMax('epipenInfo', prev, combinedEmergencyMax);
+                        return { ...prev, epipenInfo: e.target.value.slice(0, max) };
+                      })
                     }
                     placeholder={ui.builder.epipenPlaceholder}
                     className="w-full rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3.5 py-2.5 text-[15px] text-[#18181b] focus:border-[#1b4d3e] focus:bg-white"
                   />
                 </div>
 
-                <div>
-                  <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
-                    <label
-                      htmlFor={`${baseId}-note`}
-                      className="block text-sm font-semibold text-[#57534e]"
-                    >
-                      {ui.builder.personalNoteLabel}
-                    </label>
-                    <button
-                      type="button"
-                      disabled={!config.personalNote.trim() || translatingField !== null}
-                      onClick={() => handleTranslateFieldClick('personalNote')}
-                      className="inline-flex items-center gap-1 rounded-lg border border-[#e7e5e0] bg-[#faf9f6] px-2.5 py-1 text-xs font-semibold text-[#1b4d3e] transition hover:border-[#1b4d3e] hover:bg-[#eef5f2] disabled:cursor-not-allowed disabled:opacity-50"
-                    >
-                      <Languages size={13} aria-hidden="true" />
-                      {translatingField === 'personalNote'
-                        ? ui.builder.translatingLabel
-                        : ui.builder.translateFieldBtn}
-                    </button>
-                  </div>
-                  <textarea
-                    id={`${baseId}-note`}
-                    rows={2}
-                    maxLength={260}
-                    value={config.personalNote}
-                    onChange={(e) =>
-                      setConfig((prev) => ({ ...prev, personalNote: e.target.value }))
-                    }
-                    placeholder={ui.builder.personalNotePlaceholder}
-                    className="w-full rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3.5 py-2.5 text-[15px] text-[#18181b] focus:border-[#1b4d3e] focus:bg-white"
-                  />
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <label
+                    htmlFor={`${baseId}-longer-text`}
+                    className="brand-checkbox-wrap inline-flex cursor-pointer items-center gap-2 text-[13px] font-medium text-[#57534e]"
+                  >
+                    <input
+                      id={`${baseId}-longer-text`}
+                      type="checkbox"
+                      checked={allowLongerEmergencyText}
+                      onChange={(e) => {
+                        const next = e.target.checked;
+                        setAllowLongerEmergencyText(next);
+                        if (!next) {
+                          setConfig((prev) => {
+                            const limit = 68;
+                            const trimmedEmergency = prev.emergencyInfo.slice(0, limit);
+                            const sep = trimmedEmergency.length > 0 ? 3 : 0;
+                            const remainingForEpipen = Math.max(
+                              0,
+                              limit - trimmedEmergency.length - sep
+                            );
+                            return {
+                              ...prev,
+                              emergencyInfo: trimmedEmergency,
+                              epipenInfo: prev.epipenInfo.slice(0, remainingForEpipen),
+                            };
+                          });
+                        }
+                      }}
+                      className="fallback-checkbox h-4 w-4 rounded"
+                    />
+                    <span>{ui.builder.allowLongerTextLabel}</span>
+                  </label>
+                  <span
+                    className={`text-xs font-semibold tabular-nums ${
+                      combinedEmergencyLen >= combinedEmergencyMax
+                        ? 'text-amber-700'
+                        : 'text-[#78716c]'
+                    }`}
+                  >
+                    {combinedEmergencyLen}/{combinedEmergencyMax}
+                  </span>
                 </div>
 
                 {autoTranslate && (

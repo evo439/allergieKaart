@@ -3,7 +3,7 @@ import type { CardLocale } from './types';
 export const it: CardLocale = {
   phrases: {
     alertBanner: {
-      anaphylaxis: 'ALLERGIA PERICOLOSA PER LA VITA',
+      anaphylaxis: 'ALLERGIA LETALE',
       severe: 'ALLERTA ALLERGIA GRAVE',
       intolerance: 'INTOLLERANZA ALIMENTARE',
     },
@@ -14,9 +14,9 @@ export const it: CardLocale = {
     },
     cannotEat: 'NON POSSO mangiare alimenti che contengano:',
     avoidHeading: 'INGREDIENTI VIETATI E FONTI NASCOSTE',
-    kitchenRulesHeading: 'Regole essenziali in cucina per la sicurezza:',
+    kitchenRulesHeading: 'Regole di cucina:',
     severityWarning: {
-      anaphylaxis: 'Pericolo di vita (anafilassi) anche per minime tracce, vapore o olio condiviso.',
+      anaphylaxis: 'Pericolo di vita (anafilassi) anche per tracce, vapore o olio condiviso.',
       severe: 'Anche piccole tracce possono causare una grave reazione allergica.',
       intolerance: 'Si prega di evitare questi ingredienti e la contaminazione crociata.',
     },

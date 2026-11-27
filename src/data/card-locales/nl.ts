@@ -4,8 +4,8 @@ export const nl: CardLocale = {
   phrases: {
     alertBanner: {
       anaphylaxis: 'LEVENSBEDREIGENDE ALLERGIE',
-      severe: 'ERNSTIGE ALLERGIE WAARSCHUWING',
-      intolerance: 'VOEDSELINTOLERANTIE MELDING',
+      severe: 'ERNSTIGE ALLERGIE',
+      intolerance: 'VOEDSELINTOLERANTIE',
     },
     statementPrefix: {
       anaphylaxis: 'Ik heb een LEVENSBEDREIGENDE allergie (anafylaxie) voor:',
@@ -14,9 +14,9 @@ export const nl: CardLocale = {
     },
     cannotEat: 'Ik mag GEEN voedsel eten dat het volgende bevat:',
     avoidHeading: 'VERBODEN INGREDIËNTEN & VERBORGEN BRONNEN',
-    kitchenRulesHeading: 'Essentiële keukenregels voor veilige bereiding:',
+    kitchenRulesHeading: 'Keukenregels:',
     severityWarning: {
-      anaphylaxis: 'Levensbedreigende reactie (anafylaxie), ook door sporen, stoom of gedeelde olie.',
+      anaphylaxis: 'Levensbedreigend (anafylaxie), ook door sporen, stoom of gedeelde olie.',
       severe: 'Zelfs kleine sporen kunnen een ernstige allergische reactie veroorzaken.',
       intolerance: 'Vermijd deze ingrediënten en kruisbesmetting om klachten te voorkomen.',
     },

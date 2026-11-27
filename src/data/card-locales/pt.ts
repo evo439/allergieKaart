@@ -14,9 +14,9 @@ export const pt: CardLocale = {
     },
     cannotEat: 'NÃO POSSO comer nenhum alimento que contenha:',
     avoidHeading: 'INGREDIENTES PROIBIDOS E FONTES OCULTAS',
-    kitchenRulesHeading: 'Regras essenciais de cozinha para preparação segura:',
+    kitchenRulesHeading: 'Regras de cozinha:',
     severityWarning: {
-      anaphylaxis: 'Perigo de vida (anafilaxia) mesmo por vestígios mínimos, vapor ou óleo partilhado.',
+      anaphylaxis: 'Risco de vida (anafilaxia) mesmo por vestígios, vapor ou óleo partilhado.',
       severe: 'Mesmo pequenos vestígios podem causar uma reação alérgica grave.',
       intolerance: 'Por favor, evite estes ingredientes e a contaminação cruzada.',
     },

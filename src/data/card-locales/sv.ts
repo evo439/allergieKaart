@@ -14,9 +14,9 @@ export const sv: CardLocale = {
     },
     cannotEat: 'Jag KAN INTE äta någon mat som innehåller:',
     avoidHeading: 'FÖRBJUDNA INGREDIENSER & DOLDA KÄLLOR',
-    kitchenRulesHeading: 'Viktiga köksregler för säker tillagning:',
+    kitchenRulesHeading: 'Köksregler:',
     severityWarning: {
-      anaphylaxis: 'Livshotande reaktion (anafylaxi) även vid spårmängder, ånga eller delad olja.',
+      anaphylaxis: 'Livshotande (anafylaxi) även vid spår, ånga eller delad olja.',
       severe: 'Även mycket små spår kan orsaka en allvarlig allergisk reaktion.',
       intolerance: 'Vänligen undvik dessa ingredienser och korskontaminering.',
     },

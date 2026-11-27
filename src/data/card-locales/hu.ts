@@ -14,9 +14,9 @@ export const hu: CardLocale = {
     },
     cannotEat: 'NEM EHETEK semmilyen olyan ételt, amely tartalmazza:',
     avoidHeading: 'TILTOTT ÖSSZETEVŐK ÉS REJTETT FORRÁSOK',
-    kitchenRulesHeading: 'Létfontosságú konyhai szabályok a biztonságos elkészítéshez:',
+    kitchenRulesHeading: 'Konyhai szabályok:',
     severityWarning: {
-      anaphylaxis: 'Életveszélyes reakció (anafilaxia) akár nyomokban, gőztől vagy közös olajtól is.',
+      anaphylaxis: 'Életveszélyes (anafilaxia) akár nyomokban, gőztől vagy közös olajtól is.',
       severe: 'Még apró nyomok is súlyos allergiás reakciót válthatnak ki.',
       intolerance: 'Kérjük, kerülje ezeket az összetevőket és a keresztszennyeződést.',
     },

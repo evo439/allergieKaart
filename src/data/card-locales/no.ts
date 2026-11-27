@@ -14,9 +14,9 @@ export const no: CardLocale = {
     },
     cannotEat: 'Jeg KAN IKKE spise mat som inneholder:',
     avoidHeading: 'FORBUDTE INGREDIENSER & SKJULTE KILDER',
-    kitchenRulesHeading: 'Viktige kjøkkenregler for trygg tilberedning:',
+    kitchenRulesHeading: 'Kjøkkenregler:',
     severityWarning: {
-      anaphylaxis: 'Livstruende reaksjon (anafylaksi) selv ved spormengder, damp eller delt olje.',
+      anaphylaxis: 'Livstruende (anafylaksi) selv ved spor, damp eller delt olje.',
       severe: 'Selv små spormengder kan utløse en alvorlig allergisk reaksjon.',
       intolerance: 'Vennligst unngå disse ingrediensene og krysskontaminering.',
     },

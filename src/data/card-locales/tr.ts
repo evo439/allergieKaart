@@ -3,7 +3,7 @@ import type { CardLocale } from './types';
 export const tr: CardLocale = {
   phrases: {
     alertBanner: {
-      anaphylaxis: 'HAYATİ TEHLİKE: ŞİDDETLİ ALERJİ',
+      anaphylaxis: 'HAYATİ ALERJİ UYARISI',
       severe: 'CİDDİ ALERJİ UYARISI',
       intolerance: 'GIDA İNTOLERANSI BİLDİRİMİ',
     },
@@ -14,11 +14,11 @@ export const tr: CardLocale = {
     },
     cannotEat: 'İçeriğinde şunlar bulunan hiçbir yiyeceği YİYEMEM:',
     avoidHeading: 'YASAKLI BİLEŞENLER VE GİZLİ KAYNAKLAR',
-    kitchenRulesHeading: 'Güvenli hazırlık için mutfak kuralları:',
+    kitchenRulesHeading: 'Mutfak kuralları:',
     severityWarning: {
-      anaphylaxis: 'Eser miktar, buhar veya ortak kızartma yağı bile hayati tehlike (anafilaksi) yaratır.',
+      anaphylaxis: 'Eser miktar, buhar veya ortak yağ bile hayati tehlike (anafilaksi) yaratır.',
       severe: 'Çok az miktardaki kalıntılar bile ciddi alerjik reaksiyona yol açabilir.',
-      intolerance: 'Rahatsızlık yaşamamak için lütfen bu bileşenlerden ve çapraz bulaşmadan kaçının.',
+      intolerance: 'Rahatsızlık olmaması için bu bileşenlerden ve çapraz bulaşmadan kaçının.',
     },
     emergencyHeading: 'Acil Durum ve Tıbbi Bilgi:',
     personalNoteHeading: 'Kişisel Not:',

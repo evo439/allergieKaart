@@ -14,9 +14,9 @@ export const en: CardLocale = {
     },
     cannotEat: 'I CANNOT eat any food containing:',
     avoidHeading: 'FORBIDDEN INGREDIENTS & HIDDEN SOURCES',
-    kitchenRulesHeading: 'Essential kitchen safety rules:',
+    kitchenRulesHeading: 'Kitchen safety rules:',
     severityWarning: {
-      anaphylaxis: 'Life-threatening reaction (anaphylaxis) even from trace amounts, steam, or shared oil.',
+      anaphylaxis: 'Life-threatening (anaphylaxis) even from traces, steam, or shared oil.',
       severe: 'Even trace amounts can cause a severe allergic reaction.',
       intolerance: 'Please avoid these ingredients and cross-contact to prevent illness.',
     },

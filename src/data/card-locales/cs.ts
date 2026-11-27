@@ -14,9 +14,9 @@ export const cs: CardLocale = {
     },
     cannotEat: 'NESMÍM jíst žádné jídlo obsahující:',
     avoidHeading: 'ZAKÁZANÉ SLOŽKY A SKRYTÉ ZDROJE',
-    kitchenRulesHeading: 'Zásadní kuchyňská pravidla pro bezpečnou přípravu:',
+    kitchenRulesHeading: 'Kuchyňská pravidla:',
     severityWarning: {
-      anaphylaxis: 'Ohrožení života (anafylaxe) i při stopovém množství, páře nebo společném oleji.',
+      anaphylaxis: 'Ohrožení života (anafylaxe) i při stopách, páře nebo společném oleji.',
       severe: 'I nepatrné stopy mohou vyvolat závažnou alergickou reakci.',
       intolerance: 'Vyhněte se prosím těmto složkám a křížové kontaminaci.',
     },

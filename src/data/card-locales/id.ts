@@ -3,9 +3,9 @@ import type { CardLocale } from './types';
 export const id: CardLocale = {
   phrases: {
     alertBanner: {
-      anaphylaxis: 'ALERGI BERBAHAYA BAGI NYAWA',
+      anaphylaxis: 'ALERGI MENGANCAM NYAWA',
       severe: 'PERINGATAN ALERGI PARAH',
-      intolerance: 'PEMBERITAHUAN INTOLERANSI MAKANAN',
+      intolerance: 'INTOLERANSI MAKANAN',
     },
     statementPrefix: {
       anaphylaxis: 'Saya memiliki alergi yang MENGANCAM NYAWA (risiko anafilaksis) terhadap:',
@@ -14,11 +14,11 @@ export const id: CardLocale = {
     },
     cannotEat: 'Saya TIDAK BOLEH makan makanan apa pun yang mengandung:',
     avoidHeading: 'BAHAN DILARANG & SUMBER TERSEMBUNYI',
-    kitchenRulesHeading: 'Aturan keamanan dapur yang wajib diikuti:',
+    kitchenRulesHeading: 'Aturan dapur:',
     severityWarning: {
-      anaphylaxis: 'Mengancam nyawa (anafilaksis) bahkan dari jejak kecil, uap, atau minyak goreng bersama.',
-      severe: 'Sekalipun dalam jumlah sangat sedikit dapat memicu reaksi alergi yang serius.',
-      intolerance: 'Harap hindari bahan-bahan ini serta kontaminasi silang untuk mencegah sakit.',
+      anaphylaxis: 'Mengancam nyawa (anafilaksis) bahkan dari jejak, uap, atau minyak bersama.',
+      severe: 'Jumlah sangat sedikit pun dapat memicu reaksi alergi serius.',
+      intolerance: 'Hindari bahan ini dan kontaminasi silang untuk mencegah sakit.',
     },
     emergencyHeading: 'Kontak Darurat & Info Medis:',
     personalNoteHeading: 'Catatan Pribadi:',
@@ -75,7 +75,7 @@ export const id: CardLocale = {
     clean_surfaces: 'Bersihkan meja dapur & talenan secara menyeluruh',
     separate_utensils: 'Gunakan wajan, panci & peralatan bersih terpisah',
     separate_oil: 'Gunakan minyak goreng/masak baru yang terpisah',
-    clean_blender_grill: 'Cuci blender, pemanggang & alat iris sebelum digunakan',
+    clean_blender_grill: 'Cuci blender, pemanggang & alat iris dahulu',
     check_sauces: 'Periksa semua saus, kaldu & bumbu racik',
     avoid_crumbs: 'Hindari pemanggang roti bersama & remah roti',
   },

@@ -14,9 +14,9 @@ export const de: CardLocale = {
     },
     cannotEat: 'Ich darf KEINE Speisen essen, die Folgendes enthalten:',
     avoidHeading: 'VERBOTENE ZUTATEN & VERSTECKTE QUELLEN',
-    kitchenRulesHeading: 'Wichtige Küchenregeln für die sichere Zubereitung:',
+    kitchenRulesHeading: 'Küchenregeln:',
     severityWarning: {
-      anaphylaxis: 'Lebensgefahr (Anaphylaxie) auch durch kleinste Spuren, Dampf oder gemeinsames Öl.',
+      anaphylaxis: 'Lebensgefahr (Anaphylaxie) schon durch Spuren, Dampf oder geteiltes Öl.',
       severe: 'Selbst kleinste Spuren können eine schwere allergische Reaktion auslösen.',
       intolerance: 'Bitte vermeiden Sie diese Zutaten und Kreuzkontamination.',
     },

@@ -14,9 +14,9 @@ export const hr: CardLocale = {
     },
     cannotEat: 'NE SMIJEM jesti nikakvu hranu koja sadrži:',
     avoidHeading: 'ZABRANJENI SASTOJCI I SKRIVENI IZVORI',
-    kitchenRulesHeading: 'Ključna kuhinjska pravila za sigurnu pripremu:',
+    kitchenRulesHeading: 'Kuhinjska pravila:',
     severityWarning: {
-      anaphylaxis: 'Opasnost po život (anafilaksija) čak i od tragova, pare ili zajedničkog ulja.',
+      anaphylaxis: 'Opasnost po život (anafilaksija) i od tragova, pare ili dijeljenog ulja.',
       severe: 'Čak i najmanji tragovi mogu izazvati tešku alergijsku reakciju.',
       intolerance: 'Molimo izbjegavajte ove sastojke i križnu kontaminaciju.',
     },
@@ -72,9 +72,9 @@ export const hr: CardLocale = {
   },
   allTreeNutsLabel: 'i svi ostali orašasti plodovi i njihova ulja',
   kitchenRules: {
-    clean_surfaces: 'Temeljito očistiti radne površine i daske za rezanje',
+    clean_surfaces: 'Temeljito očistite radne površine i daske',
     separate_utensils: 'Koristiti čiste, odvojene tave i pribor',
-    separate_oil: 'Koristiti svježe, odvojeno ulje za kuhanje i prženje',
+    separate_oil: 'Koristite svježe, odvojeno ulje za kuhanje',
     clean_blender_grill: 'Očistiti blender, roštilj i rezač prije upotrebe',
     check_sauces: 'Provjeriti sve umake, temeljce i začine',
     avoid_crumbs: 'Izbjegavati zajedničke tostere i krušne mrvice',

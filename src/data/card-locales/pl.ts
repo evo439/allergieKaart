@@ -4,7 +4,7 @@ export const pl: CardLocale = {
   phrases: {
     alertBanner: {
       anaphylaxis: 'ALERGIA ZAGRAŻAJĄCA ŻYCIU',
-      severe: 'OSTRZEŻENIE: CIĘŻKA ALERGIA',
+      severe: 'CIĘŻKA ALERGIA',
       intolerance: 'NIETOLERANCJA POKARMOWA',
     },
     statementPrefix: {
@@ -14,9 +14,9 @@ export const pl: CardLocale = {
     },
     cannotEat: 'NIE MOGĘ jeść żadnych potraw zawierających:',
     avoidHeading: 'ZABRONIONE SKŁADNIKI I UKRYTE ŹRÓDŁA',
-    kitchenRulesHeading: 'Kluczowe zasady bezpiecznego przygotowania w kuchni:',
+    kitchenRulesHeading: 'Zasady w kuchni:',
     severityWarning: {
-      anaphylaxis: 'Zagrożenie życia (anafilaksja) nawet przy śladowych ilościach, parze lub wspólnym oleju.',
+      anaphylaxis: 'Zagrożenie życia (anafilaksja) nawet od śladów, pary lub wspólnego oleju.',
       severe: 'Nawet śladowe ilości mogą wywołać ciężką reakcję alergiczną.',
       intolerance: 'Prosimy unikać tych składników i zanieczyszczenia krzyżowego.',
     },

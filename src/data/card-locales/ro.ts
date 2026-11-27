@@ -3,8 +3,8 @@ import type { CardLocale } from './types';
 export const ro: CardLocale = {
   phrases: {
     alertBanner: {
-      anaphylaxis: 'ALERGIE CARE PUNE VIAȚA ÎN PERICOL',
-      severe: 'AVERTISMENT DE ALERGIE SEVERĂ',
+      anaphylaxis: 'ALERGIE PERICULOASĂ',
+      severe: 'ALERGIE SEVERĂ',
       intolerance: 'INTOLERANȚĂ ALIMENTARĂ',
     },
     statementPrefix: {
@@ -14,9 +14,9 @@ export const ro: CardLocale = {
     },
     cannotEat: 'NU POT mânca niciun aliment care conține:',
     avoidHeading: 'INGREDIENTE INTERZISE ȘI SURSE ASCUNSE',
-    kitchenRulesHeading: 'Reguli esențiale în bucătărie pentru siguranță:',
+    kitchenRulesHeading: 'Reguli în bucătărie:',
     severityWarning: {
-      anaphylaxis: 'Pericol de moarte (anafilaxie) chiar și din urme infime, abur sau ulei folosit la comun.',
+      anaphylaxis: 'Pericol de moarte (anafilaxie) chiar din urme, abur sau ulei comun.',
       severe: 'Chiar și urmele mici pot provoca o reacție alergică gravă.',
       intolerance: 'Vă rugăm să evitați aceste ingrediente și contaminarea încrucișată.',
     },
@@ -75,8 +75,8 @@ export const ro: CardLocale = {
     clean_surfaces: 'Curățați bine blaturile și tocătoarele',
     separate_utensils: 'Folosiți tigăi și ustensile curate separate',
     separate_oil: 'Folosiți ulei de gătit și prăjit nou și separat',
-    clean_blender_grill: 'Curățați blenderul, grătarul și feliatorul înainte',
-    check_sauces: 'Verificați toate sosurile, supele de bază și condimentele',
+    clean_blender_grill: 'Curățați blenderul, grătarul și feliatorul',
+    check_sauces: 'Verificați toate sosurile, supele și condimentele',
     avoid_crumbs: 'Evitați prăjitoarele comune și pesmetul',
   },
 };

@@ -14,9 +14,9 @@ export const fr: CardLocale = {
     },
     cannotEat: 'Je NE PEUX PAS manger d’aliments contenant :',
     avoidHeading: 'INGRÉDIENTS INTERDITS & SOURCES CACHÉES',
-    kitchenRulesHeading: 'Règles essentielles en cuisine pour votre sécurité :',
+    kitchenRulesHeading: 'Règles de cuisine :',
     severityWarning: {
-      anaphylaxis: 'Danger de mort (choc anaphylactique) même à l’état de traces, vapeur ou huile partagée.',
+      anaphylaxis: 'Danger mortel (anaphylaxie) même par traces, vapeur ou huile partagée.',
       severe: 'Même des traces infimes peuvent provoquer une réaction allergique grave.',
       intolerance: 'Veuillez éviter ces ingrédients et la contamination croisée.',
     },
