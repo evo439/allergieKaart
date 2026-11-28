@@ -63,6 +63,9 @@ const jsonLdList = Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : [];
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <meta name="apple-mobile-web-app-title" content="MyAllergyCard" />
     <link rel="manifest" href="/site.webmanifest" />
+    {siteConfig.monetization.adsensePublisherId && (
+      <meta name="google-adsense-account" content={siteConfig.monetization.adsensePublisherId} />
+    )}
 
     <!-- Auto-route first-time visitors on / to their OS/browser UI language (SEO & back-button safe) -->
     <script is:inline>
