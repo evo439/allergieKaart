@@ -43,7 +43,11 @@ const jsonLd = [
   description={description}
   uiLang="en"
   canonicalPath={canonicalPath}
-  hreflangs={[{ lang: 'en', href: new URL(canonicalPath, siteConfig.domain).toString() }]}
+  hreflangs={[
+    { lang: 'en', href: new URL(canonicalPath, siteConfig.domain).toString() },
+    { lang: 'nl', href: new URL(`/nl/allergens/${allergen.slug}/`, siteConfig.domain).toString() },
+    { lang: 'x-default', href: new URL(canonicalPath, siteConfig.domain).toString() },
+  ]}
   jsonLd={jsonLd}
 >
   <nav aria-label="Breadcrumb" class="mb-4 text-xs font-medium text-[#78716c]">

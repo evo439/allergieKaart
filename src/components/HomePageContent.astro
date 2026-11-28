@@ -101,10 +101,10 @@ const localizedCardBase = (slug: string) =>
   <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
     {FEATURED_SEO_ALLERGENS.map((item) => (
       <a
-        href={`/allergens/${item.slug}/`}
+        href={uiLang === 'nl' ? `/nl/allergens/${item.slug}/` : `/allergens/${item.slug}/`}
         class="rounded-xl border border-[#e7e5e0] bg-white px-4 py-3.5 text-[15px] font-semibold text-[#18181b] transition hover:border-[#1b4d3e] hover:bg-[#eef5f2]/40"
       >
-        {enCardLocale.allergens[item.id].name} →
+        {(initialUiCardLocale.allergens[item.id]?.name || enCardLocale.allergens[item.id].name)} →
       </a>
     ))}
   </div>

@@ -25,9 +25,13 @@
 - [Celiac Disease / Gluten-Free Card](https://myallergycard.app/allergens/celiac-disease-gluten-free-card/): Strict cross-contamination card for celiac disease.
 - [Milk / Dairy Allergy Card](https://myallergycard.app/allergens/milk-dairy-allergy-card/): Dairy and milk protein allergy card.
 - [Shellfish / Crustacean Allergy Card](https://myallergycard.app/allergens/shellfish-crustacean-allergy-card/): Shellfish allergy card for dining abroad.
+- [Pinda Allergiekaart (NL)](https://myallergycard.app/nl/allergens/peanut-allergy-card/): Gratis Nederlandse pinda-allergiekaart voor op reis.
+- [Noten Allergiekaart (NL)](https://myallergycard.app/nl/allergens/tree-nut-allergy-card/): Gratis Nederlandse notenallergiekaart voor restaurants.
+- [Coeliakie / Glutenvrije Kaart (NL)](https://myallergycard.app/nl/allergens/celiac-disease-gluten-free-card/): Gratis Nederlandse glutenvrije dieetkaart voor het buitenland.
+- [Lactose-intolerantie Kaart (NL)](https://myallergycard.app/nl/allergens/lactose-intolerance-card/): Gratis Nederlandse lactose-intolerantiekaart.
 
 ## Policies & Info
 - [About MyAllergyCard](https://myallergycard.app/about/): Mission, privacy-first architecture, and supported languages.
 - [Medical & Translation Disclaimer](https://myallergycard.app/disclaimer/): Important notice that cards are a communication aid only.
 - [Privacy Policy](https://myallergycard.app/privacy/): Zero-tracking card storage and GDPR cookie consent details.
-- [Sitemap](https://myallergycard.app/sitemap-index.xml): Full index of all 114 language and allergen pages.
+- [Sitemap](https://myallergycard.app/sitemap-index.xml): Full index of all 130 language and allergen pages.
