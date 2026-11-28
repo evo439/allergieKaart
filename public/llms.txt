@@ -1,0 +1,33 @@
+# MyAllergyCard
+
+> Free multi-language food allergy card generator (28 languages) for safe dining and international travel. Creates printable Wallet PDFs, A6 Chef Kitchen Cards, Phone Lock-Screen PNGs, and scannable 28-language QR digital cards — 100% free forever with no account required.
+
+## Core Tools
+- [Allergy Card Builder (English)](https://myallergycard.app/): Interactive builder for creating customized food allergy and intolerance cards in 28 languages.
+- [Allergiekaart Maken (Nederlands)](https://myallergycard.app/nl/): Nederlandse versie van de gratis allergiekaart-generator.
+- [Allergiekarte Erstellen (Deutsch)](https://myallergycard.app/de/): Deutsche Version des kostenlosen Allergiekarten-Generators.
+- [Carte d'Allergie (Français)](https://myallergycard.app/fr/): Version française du générateur gratuit de cartes d'allergie alimentaire.
+- [Tarjeta de Alergias (Español)](https://myallergycard.app/es/): Versión en español del generador gratuito de tarjetas de alergias alimentarias.
+- [Scheda Allergie (Italiano)](https://myallergycard.app/it/): Versione italiana del generatore gratuito di schede per allergie alimentari.
+
+## Popular Language Cards
+- [Japanese Allergy Card](https://myallergycard.app/cards/japanese-allergy-card/): Dining allergy card translated into Japanese.
+- [Spanish Allergy Card](https://myallergycard.app/cards/spanish-allergy-card/): Dining allergy card translated into Spanish.
+- [French Allergy Card](https://myallergycard.app/cards/french-allergy-card/): Dining allergy card translated into French.
+- [Italian Allergy Card](https://myallergycard.app/cards/italian-allergy-card/): Dining allergy card translated into Italian.
+- [Thai Allergy Card](https://myallergycard.app/cards/thai-allergy-card/): Dining allergy card translated into Thai.
+- [Chinese (Simplified) Allergy Card](https://myallergycard.app/cards/chinese-simplified-allergy-card/): Dining allergy card translated into Simplified Chinese.
+
+## Common Allergens
+- [Peanut Allergy Card](https://myallergycard.app/allergens/peanut-allergy-card/): Dedicated peanut allergy card with hidden-source warnings.
+- [Tree Nut Allergy Card](https://myallergycard.app/allergens/tree-nut-allergy-card/): Specific tree nut allergy card (almond, walnut, cashew, hazelnut, pistachio, etc.).
+- [Gluten / Wheat Allergy Card](https://myallergycard.app/allergens/gluten-wheat-allergy-card/): Gluten and wheat allergy card for restaurants.
+- [Celiac Disease / Gluten-Free Card](https://myallergycard.app/allergens/celiac-disease-gluten-free-card/): Strict cross-contamination card for celiac disease.
+- [Milk / Dairy Allergy Card](https://myallergycard.app/allergens/milk-dairy-allergy-card/): Dairy and milk protein allergy card.
+- [Shellfish / Crustacean Allergy Card](https://myallergycard.app/allergens/shellfish-crustacean-allergy-card/): Shellfish allergy card for dining abroad.
+
+## Policies & Info
+- [About MyAllergyCard](https://myallergycard.app/about/): Mission, privacy-first architecture, and supported languages.
+- [Medical & Translation Disclaimer](https://myallergycard.app/disclaimer/): Important notice that cards are a communication aid only.
+- [Privacy Policy](https://myallergycard.app/privacy/): Zero-tracking card storage and GDPR cookie consent details.
+- [Sitemap](https://myallergycard.app/sitemap-index.xml): Full index of all 114 language and allergen pages.
