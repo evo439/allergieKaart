@@ -1594,7 +1594,7 @@ export function CardBuilder({
       {/* DEDICATED BROWSER PRINT SHEET */}
       <div id="direct-print-sheet" className="direct-print-sheet">
         <p style={{ fontSize: '11pt', fontWeight: 700, marginBottom: '2mm' }}>
-          {brandName}.org — Wallet Allergy Card (85.6 × 54 mm)
+          {brandName}.app — Wallet Allergy Card (85.6 × 54 mm)
         </p>
         <div className="print-cut-pair">
           <div className="print-wallet-scale">

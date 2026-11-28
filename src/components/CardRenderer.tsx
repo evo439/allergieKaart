@@ -515,7 +515,7 @@ export function CardRenderer({
             <span className="truncate">{targetLocale.phrases.kitchenRulesHeading}</span>
           </div>
           <span className="shrink-0 text-[11px] font-bold tracking-wide text-[#bbf7d0]">
-            {brandName}.org
+            {brandName}.app
           </span>
         </div>
 
@@ -910,7 +910,7 @@ export function CardRenderer({
           <div>
             <p className="text-[15px] font-bold text-[#18181b]">{targetLocale.phrases.thankYou}</p>
             <p className="mt-0.5 text-[13px] font-medium text-[#78716c]">
-              {brandName}.org • {targetLocale.phrases.backLabel}
+              {brandName}.app • {targetLocale.phrases.backLabel}
             </p>
           </div>
           {config.includeQr && qrUrl && (
@@ -1182,7 +1182,7 @@ export function CardRenderer({
         }`}
       >
         <span className="truncate">{targetLocale.phrases.thankYou}</span>
-        <span className="shrink-0 font-bold text-[#44403c]">{brandName}.org</span>
+        <span className="shrink-0 font-bold text-[#44403c]">{brandName}.app</span>
       </div>
     </div>
   );

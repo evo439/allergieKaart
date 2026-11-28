@@ -59,6 +59,41 @@ const jsonLdList = Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : [];
     <link rel="canonical" href={canonicalUrl} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 
+    <!-- Auto-route first-time visitors on / to their OS/browser UI language (SEO & back-button safe) -->
+    <script is:inline>
+      (function () {
+        if (window.location.pathname !== '/' && window.location.pathname !== '') return;
+        if (/bot|crawl|spider|slurp|mediapartners|adsbot/i.test(navigator.userAgent || '')) return;
+        var supported = { en: true, nl: true, de: true, fr: true, es: true, it: true };
+        var target = null;
+        try {
+          var savedLang = localStorage.getItem('myallergycard_ui_lang');
+          if (savedLang && supported[savedLang]) {
+            if (savedLang === 'en') return;
+            target = savedLang;
+          }
+        } catch (e) {}
+        if (!target) {
+          var langs =
+            Array.isArray(navigator.languages) && navigator.languages.length
+              ? navigator.languages
+              : [navigator.language || ''];
+          for (var i = 0; i < langs.length; i++) {
+            var base = String(langs[i] || '').toLowerCase().split('-')[0];
+            if (supported[base]) {
+              target = base;
+              break;
+            }
+          }
+        }
+        if (target && target !== 'en') {
+          window.location.replace(
+            '/' + target + '/' + window.location.search + window.location.hash
+          );
+        }
+      })();
+    </script>
+
     {noindex && <meta name="robots" content="noindex, nofollow" />}
 
     {defaultHreflangs.map((alt) => (
@@ -218,6 +253,9 @@ const jsonLdList = Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : [];
     <script is:inline>
       document.getElementById('ui-lang-switcher')?.addEventListener('change', function (e) {
         var code = e.target && e.target.value ? e.target.value : 'en';
+        try {
+          localStorage.setItem('myallergycard_ui_lang', code);
+        } catch (err) {}
         window.location.href = code === 'en' ? '/' : '/' + code + '/';
       });
       document.getElementById('footer-cookie-settings')?.addEventListener('click', function () {

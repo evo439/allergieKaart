@@ -1,8 +1,8 @@
 export const siteConfig = {
   brandName: 'MyAllergyCard',
   tagline: 'Free Multi-Language Food Allergy Cards for Safe Travel & Dining',
-  domain: (import.meta.env.PUBLIC_SITE_URL as string | undefined) || 'https://myallergycard.org',
-  contactEmail: 'hello@myallergycard.org',
+  domain: (import.meta.env.PUBLIC_SITE_URL as string | undefined) || 'https://myallergycard.app',
+  contactEmail: 'hello@myallergycard.app',
   defaultOgImage: '/og-default.svg',
   translationProxyUrl: (import.meta.env.PUBLIC_TRANSLATE_API_URL as string | undefined) || '',
   monetization: {

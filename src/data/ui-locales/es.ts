@@ -124,8 +124,8 @@ export const es: UiLocale = {
     },
     exportWorking: 'Generando tarjeta en alta resolución...',
     exportError: 'No se pudo generar el archivo. Prueba la Impresión Directa.',
-    exportFreeNote: 'Gratis para siempre en MyAllergyCard.org • Financiado con publicidad discreta',
-    disclaimerCheckboxText: 'Entiendo que esta tarjeta es solo una ayuda de comunicación, que debo verificar las traducciones e ingredientes por mi cuenta y que MyAllergyCard.org no es responsable de errores de traducción ni reacciones alérgicas.',
+    exportFreeNote: 'Gratis para siempre en MyAllergyCard.app • Financiado con publicidad discreta',
+    disclaimerCheckboxText: 'Entiendo que esta tarjeta es solo una ayuda de comunicación, que debo verificar las traducciones e ingredientes por mi cuenta y que MyAllergyCard.app no es responsable de errores de traducción ni reacciones alérgicas.',
     disclaimerLinkLabel: 'Leer aviso legal completo',
     disclaimerRequiredError: 'Por favor, acepta primero el descargo de responsabilidad antes de descargar, imprimir o compartir tu tarjeta.',
   },
@@ -138,7 +138,7 @@ export const es: UiLocale = {
     switchLanguageLabel: 'Leer esta tarjeta en otro idioma:',
     callEmergencyBtn: 'Llamar a Contacto de Emergencia',
     privacyNote: 'Los datos de la tarjeta viven solo en este enlace — sin servidor ni registro.',
-    liabilityNotice: 'Solo ayuda de comunicación — confirma siempre los ingredientes verbalmente. MyAllergyCard.org no es responsable de errores de traducción ni reacciones alérgicas.',
+    liabilityNotice: 'Solo ayuda de comunicación — confirma siempre los ingredientes verbalmente. MyAllergyCard.app no es responsable de errores de traducción ni reacciones alérgicas.',
     emptyNotice: 'No se encontraron datos de tarjeta en este enlace. Crea la tuya en segundos.',
     createOwn: 'Crear Tarjeta Gratis',
   },
@@ -157,7 +157,7 @@ export const es: UiLocale = {
     faqs: [
       {
         q: '¿MyAllergyCard es realmente 100% gratuito?',
-        a: 'Sí. Creemos que las herramientas que protegen vidas nunca deben ser de pago. La publicidad discreta sostiene MyAllergyCard.org para que todo sea gratis.',
+        a: 'Sí. Creemos que las herramientas que protegen vidas nunca deben ser de pago. La publicidad discreta sostiene MyAllergyCard.app para que todo sea gratis.',
       },
       {
         q: '¿Guardáis mis datos médicos o alergias en servidores?',
@@ -182,7 +182,7 @@ export const es: UiLocale = {
     ],
   },
   cookie: {
-    bannerText: 'Usamos almacenamiento local esencial para tus tarjetas y cookies opcionales de analítica y publicidad para mantener MyAllergyCard.org 100% gratuito.',
+    bannerText: 'Usamos almacenamiento local esencial para tus tarjetas y cookies opcionales de analítica y publicidad para mantener MyAllergyCard.app 100% gratuito.',
     acceptAll: 'Aceptar todo',
     rejectAll: 'Rechazar no esenciales',
     customize: 'Personalizar',
@@ -199,12 +199,12 @@ export const es: UiLocale = {
     close: 'Cerrar',
   },
   footer: {
-    mission: 'MyAllergyCard.org está creado para viajar seguro con alergias alimentarias — 100% gratis para siempre mediante publicidad ética.',
+    mission: 'MyAllergyCard.app está creado para viajar seguro con alergias alimentarias — 100% gratis para siempre mediante publicidad ética.',
     privacy: 'Política de Privacidad',
     cookies: 'Política de Cookies',
     disclaimer: 'Aviso Médico',
     about: 'Sobre Nosotros',
     cookieSettings: 'Configurar Cookies',
-    medicalNotice: 'Solo una ayuda de comunicación. Uso bajo tu propia responsabilidad — MyAllergyCard.org no se hace responsable de errores de traducción ni reacciones alérgicas.',
+    medicalNotice: 'Solo una ayuda de comunicación. Uso bajo tu propia responsabilidad — MyAllergyCard.app no se hace responsable de errores de traducción ni reacciones alérgicas.',
   },
 };

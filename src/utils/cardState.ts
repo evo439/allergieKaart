@@ -189,7 +189,7 @@ export function decodeCardState(input: string): CardConfig | null {
 
 export function buildDigitalCardUrl(config: CardConfig, origin?: string): string {
   const base =
-    origin || (typeof window !== 'undefined' ? window.location.origin : 'https://myallergycard.org');
+    origin || (typeof window !== 'undefined' ? window.location.origin : 'https://myallergycard.app');
   return `${base}/card/#card=${encodeCardState(config)}`;
 }
 

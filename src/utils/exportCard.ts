@@ -61,7 +61,7 @@ export async function downloadWalletPDF(
   pdf.setFont('helvetica', 'bold');
   pdf.setFontSize(14);
   pdf.setTextColor(24, 24, 27);
-  pdf.text('MyAllergyCard.org — Wallet Allergy Card (85.6 x 54 mm)', pageWidth / 2, 14, {
+  pdf.text('MyAllergyCard.app — Wallet Allergy Card (85.6 x 54 mm)', pageWidth / 2, 14, {
     align: 'center',
   });
 
@@ -107,7 +107,7 @@ export async function downloadWalletPDF(
   pdf.setFontSize(8);
   pdf.setTextColor(120, 113, 108);
   pdf.text(
-    'Generated free at MyAllergyCard.org — Keep one copy in your wallet and one spare in your bag.',
+    'Generated free at MyAllergyCard.app — Keep one copy in your wallet and one spare in your bag.',
     pageWidth / 2,
     182,
     { align: 'center' }
@@ -137,7 +137,7 @@ export async function downloadA6PDF(
   pdf.setFont('helvetica', 'bold');
   pdf.setFontSize(13);
   pdf.setTextColor(24, 24, 27);
-  pdf.text('MyAllergyCard.org — A6 Chef Kitchen Card (105 x 148 mm)', pageWidth / 2, 13, {
+  pdf.text('MyAllergyCard.app — A6 Chef Kitchen Card (105 x 148 mm)', pageWidth / 2, 13, {
     align: 'center',
   });
 

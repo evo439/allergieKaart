@@ -124,8 +124,8 @@ export const de: UiLocale = {
     },
     exportWorking: 'Hochauflösende Karte wird erstellt...',
     exportError: 'Datei konnte nicht erstellt werden. Bitte nutzen Sie Direktdruck.',
-    exportFreeNote: 'Für immer kostenlos auf MyAllergyCard.org • Finanziert durch dezente Werbung',
-    disclaimerCheckboxText: 'Ich verstehe, dass diese Karte nur eine Kommunikationshilfe ist, ich Übersetzungen und Zutaten selbst prüfen muss und MyAllergyCard.org nicht für Übersetzungsfehler, Irrtümer oder allergische Reaktionen haftet.',
+    exportFreeNote: 'Für immer kostenlos auf MyAllergyCard.app • Finanziert durch dezente Werbung',
+    disclaimerCheckboxText: 'Ich verstehe, dass diese Karte nur eine Kommunikationshilfe ist, ich Übersetzungen und Zutaten selbst prüfen muss und MyAllergyCard.app nicht für Übersetzungsfehler, Irrtümer oder allergische Reaktionen haftet.',
     disclaimerLinkLabel: 'Vollständigen Haftungsausschluss lesen',
     disclaimerRequiredError: 'Bitte bestätigen Sie zuerst den Haftungsausschluss, bevor Sie die Karte herunterladen, drucken oder teilen.',
   },
@@ -138,7 +138,7 @@ export const de: UiLocale = {
     switchLanguageLabel: 'Diese Karte in einer anderen Sprache lesen:',
     callEmergencyBtn: 'Notfallkontakt anrufen',
     privacyNote: 'Kartendaten sind nur in diesem Link gespeichert — funktioniert auf jedem Gerät ohne Server.',
-    liabilityNotice: 'Nur eine Kommunikationshilfe — Zutaten immer mündlich bestätigen. MyAllergyCard.org haftet nicht für Übersetzungsfehler oder allergische Reaktionen.',
+    liabilityNotice: 'Nur eine Kommunikationshilfe — Zutaten immer mündlich bestätigen. MyAllergyCard.app haftet nicht für Übersetzungsfehler oder allergische Reaktionen.',
     emptyNotice: 'Keine Kartendaten in diesem Link gefunden. Erstellen Sie Ihre eigene Karte in Sekunden.',
     createOwn: 'Kostenlose Karte erstellen',
   },
@@ -157,7 +157,7 @@ export const de: UiLocale = {
     faqs: [
       {
         q: 'Ist MyAllergyCard wirklich dauerhaft 100% kostenlos?',
-        a: 'Ja. Lebenswichtige Allergie-Hilfsmittel dürfen unserer Überzeugung nach nicht hinter Bezahlschranken liegen. Dezente Werbung auf MyAllergyCard.org finanziert den Betrieb.',
+        a: 'Ja. Lebenswichtige Allergie-Hilfsmittel dürfen unserer Überzeugung nach nicht hinter Bezahlschranken liegen. Dezente Werbung auf MyAllergyCard.app finanziert den Betrieb.',
       },
       {
         q: 'Werden meine Allergie- oder Gesundheitsdaten gespeichert?',
@@ -182,7 +182,7 @@ export const de: UiLocale = {
     ],
   },
   cookie: {
-    bannerText: 'Wir nutzen notwendigen Browser-Speicher für Ihre Karten sowie optionale Cookies für Analysen und Werbung, damit MyAllergyCard.org kostenlos bleibt.',
+    bannerText: 'Wir nutzen notwendigen Browser-Speicher für Ihre Karten sowie optionale Cookies für Analysen und Werbung, damit MyAllergyCard.app kostenlos bleibt.',
     acceptAll: 'Alle akzeptieren',
     rejectAll: 'Nur notwendige',
     customize: 'Einstellungen',
@@ -199,12 +199,12 @@ export const de: UiLocale = {
     close: 'Schließen',
   },
   footer: {
-    mission: 'MyAllergyCard.org ermöglicht sicheres Reisen mit Lebensmittelallergien — für immer 100% kostenlos durch ethische Werbefinanzierung.',
+    mission: 'MyAllergyCard.app ermöglicht sicheres Reisen mit Lebensmittelallergien — für immer 100% kostenlos durch ethische Werbefinanzierung.',
     privacy: 'Datenschutz',
     cookies: 'Cookie-Richtlinie',
     disclaimer: 'Medizinischer Hinweis',
     about: 'Über uns & Mission',
     cookieSettings: 'Cookie-Einstellungen',
-    medicalNotice: 'Nur eine Kommunikationshilfe. Nutzung auf eigenes Risiko — MyAllergyCard.org haftet nicht für Übersetzungsfehler, Auslassungen oder allergische Reaktionen.',
+    medicalNotice: 'Nur eine Kommunikationshilfe. Nutzung auf eigenes Risiko — MyAllergyCard.app haftet nicht für Übersetzungsfehler, Auslassungen oder allergische Reaktionen.',
   },
 };

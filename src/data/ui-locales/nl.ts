@@ -124,8 +124,8 @@ export const nl: UiLocale = {
     },
     exportWorking: 'Haarscherpe kaart wordt gegenereerd...',
     exportError: 'Kon bestand niet genereren. Probeer Direct Printen of een andere browser.',
-    exportFreeNote: 'Altijd gratis op MyAllergyCard.org • Mogelijk gemaakt door subtiele advertenties',
-    disclaimerCheckboxText: 'Ik begrijp dat deze kaart alleen een communicatiehulpmiddel is, dat ik vertalingen en ingrediënten zelf moet controleren, en dat MyAllergyCard.org niet aansprakelijk is voor misvertalingen, fouten of allergische reacties.',
+    exportFreeNote: 'Altijd gratis op MyAllergyCard.app • Mogelijk gemaakt door subtiele advertenties',
+    disclaimerCheckboxText: 'Ik begrijp dat deze kaart alleen een communicatiehulpmiddel is, dat ik vertalingen en ingrediënten zelf moet controleren, en dat MyAllergyCard.app niet aansprakelijk is voor misvertalingen, fouten of allergische reacties.',
     disclaimerLinkLabel: 'Lees volledige disclaimer',
     disclaimerRequiredError: 'Vink eerst de aansprakelijkheidsdisclaimer aan voordat je de kaart downloadt, print of deelt.',
   },
@@ -138,7 +138,7 @@ export const nl: UiLocale = {
     switchLanguageLabel: 'Lees deze kaart in een andere taal:',
     callEmergencyBtn: 'Bel Noodcontact',
     privacyNote: 'Kaartgegevens zitten alleen in deze link — werkt op elk apparaat zonder serveropslag.',
-    liabilityNotice: 'Alleen een communicatiehulpmiddel — controleer ingrediënten altijd mondeling. MyAllergyCard.org is niet aansprakelijk voor vertaalfouten of allergische reacties.',
+    liabilityNotice: 'Alleen een communicatiehulpmiddel — controleer ingrediënten altijd mondeling. MyAllergyCard.app is niet aansprakelijk voor vertaalfouten of allergische reacties.',
     emptyNotice: 'Geen kaartgegevens gevonden in deze link. Maak binnen enkele seconden je eigen kaart.',
     createOwn: 'Maak Gratis Kaart',
   },
@@ -157,7 +157,7 @@ export const nl: UiLocale = {
     faqs: [
       {
         q: 'Is MyAllergyCard echt 100% gratis zonder betaalmuur?',
-        a: 'Ja. Levensreddende informatie mag nooit achter een betaalmuur zitten. MyAllergyCard.org wordt ondersteund door subtiele advertenties zodat elke PDF, PNG en QR-kaart altijd gratis blijft.',
+        a: 'Ja. Levensreddende informatie mag nooit achter een betaalmuur zitten. MyAllergyCard.app wordt ondersteund door subtiele advertenties zodat elke PDF, PNG en QR-kaart altijd gratis blijft.',
       },
       {
         q: 'Slaan jullie mijn medische gegevens of allergieën op?',
@@ -182,7 +182,7 @@ export const nl: UiLocale = {
     ],
   },
   cookie: {
-    bannerText: 'Wij gebruiken essentiële browseropslag voor je bewaarde kaarten en optionele cookies voor statistieken en advertenties zodat MyAllergyCard.org gratis blijft.',
+    bannerText: 'Wij gebruiken essentiële browseropslag voor je bewaarde kaarten en optionele cookies voor statistieken en advertenties zodat MyAllergyCard.app gratis blijft.',
     acceptAll: 'Alles Accepteren',
     rejectAll: 'Alleen Noodzakelijk',
     customize: 'Aanpassen',
@@ -199,12 +199,12 @@ export const nl: UiLocale = {
     close: 'Sluiten',
   },
   footer: {
-    mission: 'MyAllergyCard.org is gebouwd om mensen met voedselallergieën veilig te laten reizen — altijd 100% gratis, ethisch gefinancierd door advertenties in plaats van betaalmuren.',
+    mission: 'MyAllergyCard.app is gebouwd om mensen met voedselallergieën veilig te laten reizen — altijd 100% gratis, ethisch gefinancierd door advertenties in plaats van betaalmuren.',
     privacy: 'Privacybeleid',
     cookies: 'Cookiebeleid',
     disclaimer: 'Medische Disclaimer',
     about: 'Over & Gratis Missie',
     cookieSettings: 'Cookie-instellingen',
-    medicalNotice: 'Alleen een communicatiehulpmiddel. Gebruik op eigen risico — MyAllergyCard.org is niet aansprakelijk voor vertaalfouten, onvolledigheden of allergische reacties.',
+    medicalNotice: 'Alleen een communicatiehulpmiddel. Gebruik op eigen risico — MyAllergyCard.app is niet aansprakelijk voor vertaalfouten, onvolledigheden of allergische reacties.',
   },
 };

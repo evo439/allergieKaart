@@ -124,8 +124,8 @@ export const en: UiLocale = {
     },
     exportWorking: 'Rendering crisp high-DPI card...',
     exportError: 'Could not generate file. Please try Direct Print or another browser.',
-    exportFreeNote: 'Free forever at MyAllergyCard.org • Supported by non-intrusive ads',
-    disclaimerCheckboxText: 'I understand that this card is a communication aid only, that I must verify translations and ingredients myself, and that MyAllergyCard.org is not liable for any mistranslations, errors, or allergic reactions.',
+    exportFreeNote: 'Free forever at MyAllergyCard.app • Supported by non-intrusive ads',
+    disclaimerCheckboxText: 'I understand that this card is a communication aid only, that I must verify translations and ingredients myself, and that MyAllergyCard.app is not liable for any mistranslations, errors, or allergic reactions.',
     disclaimerLinkLabel: 'Read full disclaimer',
     disclaimerRequiredError: 'Please confirm the liability disclaimer before downloading, printing, or sharing your card.',
   },
@@ -138,7 +138,7 @@ export const en: UiLocale = {
     switchLanguageLabel: 'Read this card in another language:',
     callEmergencyBtn: 'Call Emergency Contact',
     privacyNote: 'Card data is stored inside this link only — works on any device with zero server storage.',
-    liabilityNotice: 'Communication aid only — always confirm ingredients verbally. MyAllergyCard.org is not liable for mistranslations or allergic reactions.',
+    liabilityNotice: 'Communication aid only — always confirm ingredients verbally. MyAllergyCard.app is not liable for mistranslations or allergic reactions.',
     emptyNotice: 'No card configuration found in this link. Create your own card in seconds.',
     createOwn: 'Create Your Free Card',
   },
@@ -157,7 +157,7 @@ export const en: UiLocale = {
     faqs: [
       {
         q: 'Is MyAllergyCard really 100% free with no hidden paywalls?',
-        a: 'Yes. We believe life-saving allergy communication tools should never be locked behind a paywall. MyAllergyCard.org is sustained by non-intrusive advertising so every PDF, PNG, and QR card stays free forever.',
+        a: 'Yes. We believe life-saving allergy communication tools should never be locked behind a paywall. MyAllergyCard.app is sustained by non-intrusive advertising so every PDF, PNG, and QR card stays free forever.',
       },
       {
         q: 'Do you store my personal allergy or medical information?',
@@ -182,7 +182,7 @@ export const en: UiLocale = {
     ],
   },
   cookie: {
-    bannerText: 'We use essential browser storage for your saved cards and optional cookies for analytics and ads that keep MyAllergyCard.org 100% free.',
+    bannerText: 'We use essential browser storage for your saved cards and optional cookies for analytics and ads that keep MyAllergyCard.app 100% free.',
     acceptAll: 'Accept All',
     rejectAll: 'Reject Non-Essential',
     customize: 'Customize',
@@ -199,12 +199,12 @@ export const en: UiLocale = {
     close: 'Close',
   },
   footer: {
-    mission: 'MyAllergyCard.org is built to keep travelers with food allergies safe—100% free forever, funded ethically by advertising instead of charging for life-saving tools.',
+    mission: 'MyAllergyCard.app is built to keep travelers with food allergies safe—100% free forever, funded ethically by advertising instead of charging for life-saving tools.',
     privacy: 'Privacy Policy',
     cookies: 'Cookie Policy',
     disclaimer: 'Medical Disclaimer',
     about: 'About & Free Mission',
     cookieSettings: 'Cookie Settings',
-    medicalNotice: 'Communication aid only. Use at your own risk — MyAllergyCard.org is not liable for mistranslations, omissions, or allergic reactions.',
+    medicalNotice: 'Communication aid only. Use at your own risk — MyAllergyCard.app is not liable for mistranslations, omissions, or allergic reactions.',
   },
 };

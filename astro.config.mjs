@@ -4,7 +4,7 @@ import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
-  site: 'https://myallergycard.org',
+  site: 'https://myallergycard.app',
   output: 'static',
   trailingSlash: 'always',
   integrations: [

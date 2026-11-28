@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /card/
 
-Sitemap: https://myallergycard.org/sitemap-index.xml
+Sitemap: https://myallergycard.app/sitemap-index.xml

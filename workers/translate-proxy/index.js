@@ -1,5 +1,5 @@
 /**
- * Cloudflare Worker proxy for MyAllergyCard.org custom term auto-translation.
+ * Cloudflare Worker proxy for MyAllergyCard.app custom term auto-translation.
  * Keeps DEEPL_API_KEY secret on the server and caches translations at the Cloudflare edge.
  */
 
@@ -31,16 +31,20 @@ const DEEPL_TARGET_MAP = {
 };
 
 const ALLOWED_ORIGINS = new Set([
-  'https://myallergycard.org',
-  'https://www.myallergycard.org',
+  'https://myallergycard.app',
+  'https://www.myallergycard.app',
+  'https://myallergycard.pages.dev',
   'http://localhost:4321',
   'http://127.0.0.1:4321',
 ]);
 
 function corsHeaders(origin) {
   const isLocalDev = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
+  const isPagesPreview = /^https:\/\/[a-z0-9-]+\.myallergycard\.pages\.dev$/.test(origin);
   const allowOrigin =
-    ALLOWED_ORIGINS.has(origin) || isLocalDev ? origin : 'https://myallergycard.org';
+    ALLOWED_ORIGINS.has(origin) || isLocalDev || isPagesPreview
+      ? origin
+      : 'https://myallergycard.app';
   return {
     'Access-Control-Allow-Origin': allowOrigin,
     'Access-Control-Allow-Methods': 'POST, OPTIONS',

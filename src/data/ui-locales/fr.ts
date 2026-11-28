@@ -124,8 +124,8 @@ export const fr: UiLocale = {
     },
     exportWorking: 'Génération haute résolution en cours...',
     exportError: 'Impossible de générer le fichier. Essayez l’impression directe.',
-    exportFreeNote: 'Gratuit à vie sur MyAllergyCard.org • Financé par des publicités discrètes',
-    disclaimerCheckboxText: 'Je comprends que cette carte est uniquement une aide à la communication, que je dois vérifier moi-même les traductions et ingrédients, et que MyAllergyCard.org n’est pas responsable des erreurs de traduction ou réactions allergiques.',
+    exportFreeNote: 'Gratuit à vie sur MyAllergyCard.app • Financé par des publicités discrètes',
+    disclaimerCheckboxText: 'Je comprends que cette carte est uniquement une aide à la communication, que je dois vérifier moi-même les traductions et ingrédients, et que MyAllergyCard.app n’est pas responsable des erreurs de traduction ou réactions allergiques.',
     disclaimerLinkLabel: 'Lire l’avertissement complet',
     disclaimerRequiredError: 'Veuillez d’abord accepter la clause de non-responsabilité avant de télécharger, imprimer ou partager votre carte.',
   },
@@ -138,7 +138,7 @@ export const fr: UiLocale = {
     switchLanguageLabel: 'Lire cette carte dans une autre langue :',
     callEmergencyBtn: 'Appeler le contact d’urgence',
     privacyNote: 'Les données sont contenues uniquement dans ce lien — sans stockage sur serveur.',
-    liabilityNotice: 'Aide à la communication uniquement — confirmez toujours les ingrédients verbalement. MyAllergyCard.org décline toute responsabilité en cas d’erreur de traduction ou de réaction allergique.',
+    liabilityNotice: 'Aide à la communication uniquement — confirmez toujours les ingrédients verbalement. MyAllergyCard.app décline toute responsabilité en cas d’erreur de traduction ou de réaction allergique.',
     emptyNotice: 'Aucune carte trouvée dans ce lien. Créez la vôtre en quelques secondes.',
     createOwn: 'Créer Ma Carte Gratuite',
   },
@@ -157,7 +157,7 @@ export const fr: UiLocale = {
     faqs: [
       {
         q: 'MyAllergyCard est-il vraiment 100% gratuit ?',
-        a: 'Oui. Les outils pouvant sauver des vies ne doivent jamais être payants. La publicité discrète finance MyAllergyCard.org pour que chaque PDF et PNG reste gratuit.',
+        a: 'Oui. Les outils pouvant sauver des vies ne doivent jamais être payants. La publicité discrète finance MyAllergyCard.app pour que chaque PDF et PNG reste gratuit.',
       },
       {
         q: 'Stockez-vous mes données médicales ou allergies ?',
@@ -182,7 +182,7 @@ export const fr: UiLocale = {
     ],
   },
   cookie: {
-    bannerText: 'Nous utilisons le stockage local essentiel pour vos cartes ainsi que des cookies optionnels de mesure et publicité pour garder MyAllergyCard.org 100% gratuit.',
+    bannerText: 'Nous utilisons le stockage local essentiel pour vos cartes ainsi que des cookies optionnels de mesure et publicité pour garder MyAllergyCard.app 100% gratuit.',
     acceptAll: 'Tout accepter',
     rejectAll: 'Refuser les non-essentiels',
     customize: 'Personnaliser',
@@ -199,12 +199,12 @@ export const fr: UiLocale = {
     close: 'Fermer',
   },
   footer: {
-    mission: 'MyAllergyCard.org est créé pour voyager sereinement avec des allergies alimentaires — 100% gratuit à vie grâce à une publicité éthique.',
+    mission: 'MyAllergyCard.app est créé pour voyager sereinement avec des allergies alimentaires — 100% gratuit à vie grâce à une publicité éthique.',
     privacy: 'Confidentialité',
     cookies: 'Politique de Cookies',
     disclaimer: 'Avertissement Médical',
     about: 'À propos & Mission',
     cookieSettings: 'Gérer les cookies',
-    medicalNotice: 'Outil d’aide à la communication uniquement. Utilisation à vos propres risques — MyAllergyCard.org décline toute responsabilité en cas d’erreur de traduction ou de réaction allergique.',
+    medicalNotice: 'Outil d’aide à la communication uniquement. Utilisation à vos propres risques — MyAllergyCard.app décline toute responsabilité en cas d’erreur de traduction ou de réaction allergique.',
   },
 };
