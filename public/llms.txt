@@ -30,8 +30,17 @@
 - [Coeliakie / Glutenvrije Kaart (NL)](https://myallergycard.app/nl/allergens/celiac-disease-gluten-free-card/): Gratis Nederlandse glutenvrije dieetkaart voor het buitenland.
 - [Lactose-intolerantie Kaart (NL)](https://myallergycard.app/nl/allergens/lactose-intolerance-card/): Gratis Nederlandse lactose-intolerantiekaart.
 
+## Travel & Dining Guides (6 Languages)
+- [Travel & Dining Guides (English)](https://myallergycard.app/guides/): Practical guides on dining abroad, hidden allergens in world cuisines, flying with EpiPens, kitchen cross-contamination, and international allergen laws.
+- [Reis- & Allergiegidsen (Nederlands)](https://myallergycard.app/nl/guides/): Nederlandse gidsen over veilig uit eten in het buitenland, verborgen allergenen per wereldkeuken en vliegen met een EpiPen.
+- [Allergie-Reiseratgeber (Deutsch)](https://myallergycard.app/de/guides/): Deutsche Ratgeber für sicheres Reisen und Essen gehen mit Lebensmittelallergien.
+- [Guides Voyage & Allergies (Français)](https://myallergycard.app/fr/guides/): Guides pratiques pour voyager et manger au restaurant avec des allergies alimentaires.
+- [Guías de Viaje y Alergias (Español)](https://myallergycard.app/es/guides/): Guías prácticas para viajar y comer fuera con alergias alimentarias.
+- [Guide Viaggio e Allergie (Italiano)](https://myallergycard.app/it/guides/): Guide pratiche per viaggiare e mangiare al ristorante con allergie alimentari.
+
 ## Policies & Info
-- [About MyAllergyCard](https://myallergycard.app/about/): Mission, privacy-first architecture, and supported languages.
+- [About MyAllergyCard](https://myallergycard.app/about/): Mission, privacy-first architecture, translation methodology, and supported languages.
+- [Contact Us](https://myallergycard.app/contact/): Submit translation corrections, language requests, or feedback.
 - [Medical & Translation Disclaimer](https://myallergycard.app/disclaimer/): Important notice that cards are a communication aid only.
 - [Privacy Policy](https://myallergycard.app/privacy/): Zero-tracking card storage and GDPR cookie consent details.
-- [Sitemap](https://myallergycard.app/sitemap-index.xml): Full index of all 130 language and allergen pages.
+- [Sitemap](https://myallergycard.app/sitemap-index.xml): Full index of all public pages.

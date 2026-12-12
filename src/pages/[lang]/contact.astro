@@ -1,0 +1,39 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ContactPageView from '../../components/ContactPageView.astro';
+import { siteConfig } from '../../config/site';
+import { UI_LOCALES, type UiLocaleCode } from '../../data/languages';
+import { STATIC_PAGES } from '../../data/static-pages';
+
+export function getStaticPaths() {
+  return UI_LOCALES.filter((code) => code !== 'en').map((code) => ({
+    params: { lang: code },
+    props: { uiLang: code },
+  }));
+}
+
+interface Props {
+  uiLang: UiLocaleCode;
+}
+
+const { uiLang } = Astro.props;
+const copy = STATIC_PAGES[uiLang].contact;
+const canonicalPath = `/${uiLang}/contact/`;
+const hreflangs = [
+  ...UI_LOCALES.map((code) => ({
+    lang: code,
+    href: new URL(code === 'en' ? '/contact/' : `/${code}/contact/`, siteConfig.domain).toString(),
+  })),
+  { lang: 'x-default', href: new URL('/contact/', siteConfig.domain).toString() },
+];
+---
+
+<BaseLayout
+  title={`${copy.metaTitle} — ${siteConfig.brandName}`}
+  description={copy.metaDesc}
+  uiLang={uiLang}
+  canonicalPath={canonicalPath}
+  hreflangs={hreflangs}
+>
+  <ContactPageView uiLang={uiLang} />
+</BaseLayout>

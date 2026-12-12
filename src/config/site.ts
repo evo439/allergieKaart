@@ -9,7 +9,7 @@ export const siteConfig = {
     adsensePublisherId: (import.meta.env.PUBLIC_ADSENSE_ID as string | undefined) || '',
     ga4MeasurementId: (import.meta.env.PUBLIC_GA4_ID as string | undefined) || '',
     showAdPlaceholders:
-      (import.meta.env.PUBLIC_SHOW_AD_PLACEHOLDERS as string | undefined) !== 'false',
+      (import.meta.env.PUBLIC_SHOW_AD_PLACEHOLDERS as string | undefined) === 'true',
     slots: {
       leaderboard: (import.meta.env.PUBLIC_AD_SLOT_LEADERBOARD as string | undefined) || '',
       rectangle: (import.meta.env.PUBLIC_AD_SLOT_RECTANGLE as string | undefined) || '',

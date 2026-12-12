@@ -1,0 +1,40 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import GuidesHubView from '../../../components/GuidesHubView.astro';
+import { siteConfig } from '../../../config/site';
+import { UI_LOCALES, type UiLocaleCode } from '../../../data/languages';
+import { STATIC_PAGES } from '../../../data/static-pages';
+
+export function getStaticPaths() {
+  return UI_LOCALES.filter((code) => code !== 'en').map((code) => ({
+    params: { lang: code },
+    props: { uiLang: code },
+  }));
+}
+
+interface Props {
+  uiLang: UiLocaleCode;
+}
+
+const { uiLang } = Astro.props;
+const copy = STATIC_PAGES[uiLang].guidesUi;
+const canonicalPath = `/${uiLang}/guides/`;
+
+const hreflangs = [
+  ...UI_LOCALES.map((code) => ({
+    lang: code,
+    href: new URL(code === 'en' ? '/guides/' : `/${code}/guides/`, siteConfig.domain).toString(),
+  })),
+  { lang: 'x-default', href: new URL('/guides/', siteConfig.domain).toString() },
+];
+---
+
+<BaseLayout
+  title={`${copy.hubMetaTitle} — ${siteConfig.brandName}`}
+  description={copy.hubMetaDesc}
+  uiLang={uiLang}
+  canonicalPath={canonicalPath}
+  hreflangs={hreflangs}
+>
+  <GuidesHubView uiLang={uiLang} />
+</BaseLayout>

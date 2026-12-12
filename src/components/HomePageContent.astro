@@ -1,9 +1,11 @@
 ---
 import { siteConfig } from '../config/site';
 import { CARD_LANGUAGES, type CardLanguageCode, type UiLocaleCode } from '../data/languages';
-import { FEATURED_SEO_ALLERGENS, type AllergenId } from '../data/allergen-meta';
+import type { AllergenId } from '../data/allergen-meta';
 import { getUiLocale } from '../data/ui-locales';
 import { en as enCardLocale, loadCardLocale } from '../data/card-locales';
+import { getGuides, getGuidesHubPath } from '../data/guides-index';
+import { STATIC_PAGES } from '../data/static-pages';
 import { CardBuilder } from './CardBuilder';
 import AdSlot from './AdSlot.astro';
 
@@ -21,8 +23,9 @@ const [initialTargetLocale, initialUiCardLocale] = await Promise.all([
   uiLang === 'en' ? Promise.resolve(enCardLocale) : loadCardLocale(uiLang),
 ]);
 
-const localizedCardBase = (slug: string) =>
-  uiLang === 'en' ? `/cards/${slug}/` : `/${uiLang}/cards/${slug}/`;
+const featuredGuides = getGuides(uiLang).slice(0, 3);
+const guidesHubHref = getGuidesHubPath(uiLang);
+const guidesCopy = STATIC_PAGES[uiLang].guidesUi;
 ---
 
 <section class="mx-auto max-w-2xl pt-1 pb-6 text-center">
@@ -72,45 +75,70 @@ const localizedCardBase = (slug: string) =>
     <p class="mt-1 text-[15px] text-[#57534e]">{ui.sections.languagesSubtitle}</p>
   </div>
   <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-4 md:grid-cols-7">
-    {CARD_LANGUAGES.map((lang) => {
-      const href = lang.popular ? localizedCardBase(lang.slug) : `/cards/${lang.slug}/`;
-      return (
-        <a
-          href={href}
-          class="flex flex-col justify-between rounded-xl border border-[#e7e5e0] bg-white p-3.5 transition hover:border-[#1b4d3e] hover:bg-[#eef5f2]/40"
-        >
-          <span class="text-[11px] font-bold tracking-wider text-[#1b4d3e] uppercase">
-            {lang.countryCode}
-          </span>
-          <span class="mt-1 text-[15px] font-semibold text-[#18181b]">{lang.nameEn}</span>
-          <span class="text-[13px] text-[#57534e]">{lang.nativeName}</span>
-        </a>
-      );
-    })}
-  </div>
-</section>
-
-<!-- Featured Allergens Directory -->
-<section id="allergens" class="my-12 scroll-mt-20">
-  <div class="mb-5">
-    <h2 class="font-display text-2xl font-bold text-[#18181b]">
-      {ui.sections.allergensTitle}
-    </h2>
-    <p class="mt-1 text-[15px] text-[#57534e]">{ui.sections.allergensSubtitle}</p>
-  </div>
-  <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-    {FEATURED_SEO_ALLERGENS.map((item) => (
+    {CARD_LANGUAGES.map((lang) => (
       <a
-        href={uiLang === 'nl' ? `/nl/allergens/${item.slug}/` : `/allergens/${item.slug}/`}
-        class="rounded-xl border border-[#e7e5e0] bg-white px-4 py-3.5 text-[15px] font-semibold text-[#18181b] transition hover:border-[#1b4d3e] hover:bg-[#eef5f2]/40"
+        href={`/cards/${lang.slug}/`}
+        class="flex flex-col justify-between rounded-xl border border-[#e7e5e0] bg-white p-3.5 transition hover:border-[#1b4d3e] hover:bg-[#eef5f2]/40"
       >
-        {(initialUiCardLocale.allergens[item.id]?.name || enCardLocale.allergens[item.id].name)} →
+        <span class="text-[11px] font-bold tracking-wider text-[#1b4d3e] uppercase">
+          {lang.countryCode}
+        </span>
+        <span class="mt-1 text-[15px] font-semibold text-[#18181b]">{lang.nameEn}</span>
+        <span class="text-[13px] text-[#57534e]">{lang.nativeName}</span>
       </a>
     ))}
   </div>
 </section>
 
 <AdSlot slotType="in-article" />
+
+<!-- Travel & Dining Guides Preview -->
+<section id="guides" class="my-12 scroll-mt-20">
+  <div class="mb-5 flex flex-wrap items-end justify-between gap-3">
+    <div>
+      <h2 class="font-display text-2xl font-bold text-[#18181b]">
+        {guidesCopy.homeSectionTitle}
+      </h2>
+      <p class="mt-1 text-[15px] text-[#57534e]">{guidesCopy.homeSectionSubtitle}</p>
+    </div>
+    <a
+      href={guidesHubHref}
+      class="text-sm font-bold text-[#1b4d3e] underline hover:text-[#143b2f]"
+    >
+      {guidesCopy.viewAllGuides}
+    </a>
+  </div>
+  <div class="grid grid-cols-1 gap-5 md:grid-cols-3">
+    {featuredGuides.map((g) => (
+      <a
+        href={`${guidesHubHref}${g.slug}/`}
+        class="group flex flex-col overflow-hidden rounded-2xl border border-[#e7e5e0] bg-white transition hover:border-[#1b4d3e]"
+      >
+        <div class="overflow-hidden bg-[#f3f1ec]">
+          <img
+            src={g.image}
+            alt={g.imageAlt}
+            width="640"
+            height="360"
+            loading="lazy"
+            decoding="async"
+            class="aspect-video w-full object-cover transition duration-300 group-hover:scale-[1.02]"
+          />
+        </div>
+        <div class="flex flex-1 flex-col justify-between p-5">
+          <div>
+            <span class="text-xs font-bold text-[#1b4d3e]">{g.category}</span>
+            <h3 class="font-display mt-1.5 text-lg font-bold text-[#18181b] group-hover:text-[#1b4d3e]">
+              {g.title}
+            </h3>
+            <p class="mt-2 line-clamp-3 text-sm leading-relaxed text-[#57534e]">{g.description}</p>
+          </div>
+          <span class="mt-4 text-xs font-semibold text-[#1b4d3e]">{guidesCopy.readGuide}</span>
+        </div>
+      </a>
+    ))}
+  </div>
+</section>
 
 <!-- FAQ Section -->
 <section id="faq" class="my-12 scroll-mt-20 rounded-2xl border border-[#e7e5e0] bg-white p-6 sm:p-8">

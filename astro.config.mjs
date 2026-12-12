@@ -10,7 +10,10 @@ export default defineConfig({
   integrations: [
     react(),
     sitemap({
-      filter: (page) => !page.endsWith('/card/'),
+      filter: (page) =>
+        !page.endsWith('/card/') &&
+        !page.endsWith('/404/') &&
+        !/\/(nl|de|fr|es|it)\/cards\//.test(page),
     }),
   ],
   vite: {

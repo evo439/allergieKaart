@@ -1,0 +1,76 @@
+---
+import type { UiLocaleCode } from '../data/languages';
+import { getGuides, getGuidesHubPath } from '../data/guides-index';
+import { STATIC_PAGES } from '../data/static-pages';
+
+interface Props {
+  uiLang: UiLocaleCode;
+}
+
+const { uiLang } = Astro.props;
+const guides = getGuides(uiLang);
+const copy = STATIC_PAGES[uiLang].guidesUi;
+const hubHref = getGuidesHubPath(uiLang);
+const homeHref = uiLang === 'en' ? '/' : `/${uiLang}/`;
+---
+
+<section class="mx-auto max-w-3xl pb-8 text-center">
+  <h1 class="font-display text-3xl font-extrabold tracking-tight text-[#18181b] sm:text-4xl">
+    {copy.hubTitle}
+  </h1>
+  <p class="mx-auto mt-3 max-w-2xl text-base leading-relaxed text-[#57534e] sm:text-lg">
+    {copy.hubSubtitle}
+  </p>
+</section>
+
+<div class="mx-auto grid max-w-5xl grid-cols-1 gap-6 md:grid-cols-2">
+  {guides.map((guide) => (
+    <a
+      href={`${hubHref}${guide.slug}/`}
+      class="group flex flex-col overflow-hidden rounded-2xl border border-[#e7e5e0] bg-white shadow-xs transition hover:border-[#1b4d3e]"
+    >
+      <div class="overflow-hidden bg-[#f3f1ec]">
+        <img
+          src={guide.image}
+          alt={guide.imageAlt}
+          width="640"
+          height="360"
+          loading="lazy"
+          decoding="async"
+          class="aspect-video w-full object-cover transition duration-300 group-hover:scale-[1.02]"
+        />
+      </div>
+      <div class="flex flex-1 flex-col justify-between p-6">
+        <div>
+          <div class="flex items-center gap-2 text-xs font-semibold text-[#57534e]">
+            <span class="rounded-full bg-[#eef5f2] px-2.5 py-0.5 text-[#143b2f]">
+              {guide.category}
+            </span>
+            <span>•</span>
+            <span>{guide.readingTimeMin} {copy.minRead}</span>
+          </div>
+          <h2 class="font-display mt-3 text-xl font-bold text-[#18181b] group-hover:text-[#1b4d3e]">
+            {guide.title}
+          </h2>
+          <p class="mt-2 text-[15px] leading-relaxed text-[#57534e]">{guide.description}</p>
+        </div>
+
+        <div class="mt-5 flex items-center justify-between border-t border-[#efede8] pt-3.5 text-sm font-semibold text-[#1b4d3e]">
+          <span>{copy.readCompleteGuide}</span>
+          <span aria-hidden="true">→</span>
+        </div>
+      </div>
+    </a>
+  ))}
+</div>
+
+<section class="mx-auto mt-12 max-w-5xl rounded-2xl border border-[#e7e5e0] bg-white p-6 text-center sm:p-8">
+  <h2 class="font-display text-xl font-bold text-[#18181b]">{copy.hubCtaTitle}</h2>
+  <p class="mx-auto mt-2 max-w-xl text-[15px] text-[#57534e]">{copy.hubCtaDesc}</p>
+  <a
+    href={`${homeHref}#builder`}
+    class="mt-5 inline-flex rounded-xl bg-[#1b4d3e] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#143b2f]"
+  >
+    {copy.hubCtaBtn}
+  </a>
+</section>

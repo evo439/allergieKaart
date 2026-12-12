@@ -1,0 +1,84 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import GuideArticleView from '../../../components/GuideArticleView.astro';
+import { siteConfig } from '../../../config/site';
+import { UI_LOCALES, type UiLocaleCode } from '../../../data/languages';
+import { getGuides } from '../../../data/guides-index';
+import { STATIC_PAGES } from '../../../data/static-pages';
+import type { GuideArticle } from '../../../data/guides-types';
+
+export function getStaticPaths() {
+  const paths: Array<{
+    params: { lang: UiLocaleCode; slug: string };
+    props: { uiLang: UiLocaleCode; guide: GuideArticle };
+  }> = [];
+
+  for (const uiLang of UI_LOCALES) {
+    if (uiLang === 'en') continue;
+    for (const guide of getGuides(uiLang)) {
+      paths.push({
+        params: { lang: uiLang, slug: guide.slug },
+        props: { uiLang, guide },
+      });
+    }
+  }
+  return paths;
+}
+
+interface Props {
+  uiLang: UiLocaleCode;
+  guide: GuideArticle;
+}
+
+const { uiLang, guide } = Astro.props;
+const copy = STATIC_PAGES[uiLang].guidesUi;
+const canonicalPath = `/${uiLang}/guides/${guide.slug}/`;
+const otherGuides = getGuides(uiLang).filter((g) => g.slug !== guide.slug).slice(0, 4);
+
+const hreflangs = [
+  ...UI_LOCALES.map((code) => ({
+    lang: code,
+    href: new URL(
+      code === 'en' ? `/guides/${guide.slug}/` : `/${code}/guides/${guide.slug}/`,
+      siteConfig.domain
+    ).toString(),
+  })),
+  { lang: 'x-default', href: new URL(`/guides/${guide.slug}/`, siteConfig.domain).toString() },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: guide.title,
+    description: guide.description,
+    image: new URL(guide.image, siteConfig.domain).toString(),
+    dateModified: guide.updatedAt,
+    datePublished: guide.updatedAt,
+    inLanguage: uiLang,
+    author: { '@type': 'Organization', name: siteConfig.brandName, url: siteConfig.domain },
+    publisher: { '@type': 'Organization', name: siteConfig.brandName, url: siteConfig.domain },
+    mainEntityOfPage: new URL(canonicalPath, siteConfig.domain).toString(),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: new URL(`/${uiLang}/`, siteConfig.domain).toString() },
+      { '@type': 'ListItem', position: 2, name: copy.breadcrumbGuides, item: new URL(`/${uiLang}/guides/`, siteConfig.domain).toString() },
+      { '@type': 'ListItem', position: 3, name: guide.title, item: new URL(canonicalPath, siteConfig.domain).toString() },
+    ],
+  },
+];
+---
+
+<BaseLayout
+  title={`${guide.metaTitle} | ${siteConfig.brandName}`}
+  description={guide.description}
+  uiLang={uiLang}
+  canonicalPath={canonicalPath}
+  hreflangs={hreflangs}
+  jsonLd={jsonLd}
+>
+  <GuideArticleView guide={guide} lang={uiLang} otherGuides={otherGuides} />
+</BaseLayout>

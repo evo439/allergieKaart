@@ -16,7 +16,9 @@ export interface UiLocale {
     languages: string;
     allergens: string;
     faq: string;
+    guides: string;
     about: string;
+    contact: string;
     downloadCta: string;
     skipToContent: string;
     uiLanguageLabel: string;
@@ -169,7 +171,9 @@ export interface UiLocale {
     privacy: string;
     cookies: string;
     disclaimer: string;
+    guides: string;
     about: string;
+    contact: string;
     cookieSettings: string;
     medicalNotice: string;
   };

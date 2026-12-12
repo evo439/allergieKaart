@@ -46,6 +46,9 @@ const defaultHreflangs: HreflangLink[] =
       ];
 
 const homePath = uiLang === 'en' ? '/' : `/${uiLang}/`;
+const guidesPath = uiLang === 'en' ? '/guides/' : `/${uiLang}/guides/`;
+const aboutPath = uiLang === 'en' ? '/about/' : `/${uiLang}/about/`;
+const contactPath = uiLang === 'en' ? '/contact/' : `/${uiLang}/contact/`;
 const jsonLdList = Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : [];
 ---
 
@@ -197,8 +200,9 @@ const jsonLdList = Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : [];
 
         <nav aria-label="Primary" class="hidden items-center gap-7 text-[15px] font-medium text-[#57534e] md:flex">
           <a href={`${homePath}#builder`} class="transition hover:text-[#18181b]">{ui.nav.builder}</a>
-          <a href={`${homePath}#languages`} class="transition hover:text-[#18181b]">{ui.nav.languages}</a>
-          <a href="/about/" class="transition hover:text-[#18181b]">{ui.nav.about}</a>
+          <a href={guidesPath} class="transition hover:text-[#18181b]">{ui.nav.guides}</a>
+          <a href={aboutPath} class="transition hover:text-[#18181b]">{ui.nav.about}</a>
+          <a href={contactPath} class="transition hover:text-[#18181b]">{ui.nav.contact}</a>
         </nav>
 
         <div class="flex items-center gap-2">
@@ -236,7 +240,9 @@ const jsonLdList = Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : [];
           </div>
 
           <nav aria-label="Footer" class="flex flex-wrap items-center gap-4 text-sm font-medium text-[#57534e]">
-            <a href="/about/" class="hover:text-[#18181b]">{ui.footer.about}</a>
+            <a href={guidesPath} class="hover:text-[#18181b]">{ui.footer.guides}</a>
+            <a href={aboutPath} class="hover:text-[#18181b]">{ui.footer.about}</a>
+            <a href={contactPath} class="hover:text-[#18181b]">{ui.footer.contact}</a>
             <a href="/privacy/" class="hover:text-[#18181b]">{ui.footer.privacy}</a>
             <a href="/cookies/" class="hover:text-[#18181b]">{ui.footer.cookies}</a>
             <a href="/disclaimer/" class="hover:text-[#18181b]">{ui.footer.disclaimer}</a>
@@ -265,7 +271,15 @@ const jsonLdList = Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : [];
         try {
           localStorage.setItem('myallergycard_ui_lang', code);
         } catch (err) {}
-        window.location.href = code === 'en' ? '/' : '/' + code + '/';
+        var path = window.location.pathname || '/';
+        var stripped = path.replace(/^\/(nl|de|fr|es|it)(?=\/|$)/, '') || '/';
+        var localizedRoutes = /^\/(guides(\/[^/]+)?\/?|about\/?|contact\/?)$/;
+        var prefix = code === 'en' ? '' : '/' + code;
+        if (stripped === '/' || localizedRoutes.test(stripped)) {
+          window.location.href = prefix + (stripped === '/' ? '/' : stripped);
+        } else {
+          window.location.href = prefix + '/';
+        }
       });
       document.getElementById('footer-cookie-settings')?.addEventListener('click', function () {
         window.dispatchEvent(new CustomEvent('open-cookie-settings'));

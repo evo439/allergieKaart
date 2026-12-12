@@ -32,6 +32,7 @@ pnpm-debug.log*
 *.njsproj
 *.sln
 *.sw?
+.agents
 
 # System & OS files
 .DS_Store
@@ -41,3 +42,5 @@ pnpm-debug.log*
 .Trashes
 ehthumbs.db
 Thumbs.db
+
+

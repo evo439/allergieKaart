@@ -139,38 +139,36 @@ export function CookieConsent({ uiLang, ga4Id, adsenseId }: CookieConsentProps) 
       {showBanner && (
         <aside
           aria-label={ui.cookie.dialogTitle}
-          className="fixed inset-x-0 bottom-0 z-50 border-t border-[#e7e5e0] bg-white/95 p-4 shadow-xl backdrop-blur-md"
+          className="fixed right-4 bottom-4 left-4 z-50 mx-auto max-w-md rounded-2xl border border-[#e7e5e0] bg-white/95 p-4 shadow-xl backdrop-blur-md sm:left-auto sm:mx-0"
         >
-          <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-4 md:flex-row md:items-center">
-            <div className="flex items-start gap-3">
-              <Cookie size={19} className="mt-0.5 shrink-0 text-[#1b4d3e]" aria-hidden="true" />
-              <p className="text-sm leading-relaxed text-[#57534e]">
-                {ui.cookie.bannerText}
-              </p>
-            </div>
-            <div className="flex w-full shrink-0 flex-wrap items-center gap-2 md:w-auto">
-              <button
-                type="button"
-                onClick={() => persistChoice(false, false)}
-                className="flex-1 rounded-xl border border-[#e7e5e0] bg-white px-4 py-2.5 text-sm font-semibold text-[#18181b] transition hover:bg-[#f3f1ec] md:flex-none"
-              >
-                {ui.cookie.rejectAll}
-              </button>
-              <button
-                type="button"
-                onClick={() => dialogRef.current?.showModal()}
-                className="flex-1 rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-4 py-2.5 text-sm font-semibold text-[#18181b] transition hover:bg-[#f3f1ec] md:flex-none"
-              >
-                {ui.cookie.customize}
-              </button>
-              <button
-                type="button"
-                onClick={() => persistChoice(true, true)}
-                className="flex-1 rounded-xl bg-[#1b4d3e] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#143b2f] md:flex-none"
-              >
-                {ui.cookie.acceptAll}
-              </button>
-            </div>
+          <div className="flex items-start gap-2.5">
+            <Cookie size={18} className="mt-0.5 shrink-0 text-[#1b4d3e]" aria-hidden="true" />
+            <p className="text-[13.5px] leading-relaxed text-[#57534e]">
+              {ui.cookie.bannerText}
+            </p>
+          </div>
+          <div className="mt-3.5 flex flex-wrap items-center justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => persistChoice(false, false)}
+              className="flex-1 rounded-xl border border-[#e7e5e0] bg-white px-3 py-2 text-xs font-semibold text-[#18181b] transition hover:bg-[#f3f1ec] sm:flex-none"
+            >
+              {ui.cookie.rejectAll}
+            </button>
+            <button
+              type="button"
+              onClick={() => dialogRef.current?.showModal()}
+              className="flex-1 rounded-xl border border-[#e7e5e0] bg-[#faf9f6] px-3 py-2 text-xs font-semibold text-[#18181b] transition hover:bg-[#f3f1ec] sm:flex-none"
+            >
+              {ui.cookie.customize}
+            </button>
+            <button
+              type="button"
+              onClick={() => persistChoice(true, true)}
+              className="flex-1 rounded-xl bg-[#1b4d3e] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#143b2f] sm:flex-none"
+            >
+              {ui.cookie.acceptAll}
+            </button>
           </div>
         </aside>
       )}

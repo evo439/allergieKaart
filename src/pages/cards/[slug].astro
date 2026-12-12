@@ -27,16 +27,10 @@ const title = `Free ${cardLang.nameEn} (${cardLang.nativeName}) Allergy Card —
 const description = `Create a free, printable ${cardLang.nameEn} (${cardLang.nativeName}) food allergy card in seconds. Includes verified culinary translations, hidden allergen warnings, bilingual verification, and wallet PDF.`;
 const canonicalPath = `/cards/${cardLang.slug}/`;
 
-const hreflangs = cardLang.popular
-  ? [
-      { lang: 'en', href: new URL(canonicalPath, siteConfig.domain).toString() },
-      ...UI_LOCALES.filter((u) => u !== 'en').map((u) => ({
-        lang: u,
-        href: new URL(`/${u}/cards/${cardLang.slug}/`, siteConfig.domain).toString(),
-      })),
-      { lang: 'x-default', href: new URL(canonicalPath, siteConfig.domain).toString() },
-    ]
-  : [{ lang: 'en', href: new URL(canonicalPath, siteConfig.domain).toString() }];
+const hreflangs = [
+  { lang: 'en', href: new URL(canonicalPath, siteConfig.domain).toString() },
+  { lang: 'x-default', href: new URL(canonicalPath, siteConfig.domain).toString() },
+];
 
 const jsonLd = [
   {
@@ -109,17 +103,28 @@ const jsonLd = [
       </ul>
     </div>
 
-    <div class="rounded-xl border border-[#e7e5e0] bg-[#eef5f2]/70 p-5">
-      <h2 class="font-display text-lg font-bold text-[#143b2f]">
-        Safe Dining Tip for Travelers
-      </h2>
-      <p class="mt-2 text-[15px] leading-relaxed text-[#18181b]">{tips.diningTip}</p>
-      <a
-        href="/"
-        class="mt-4 inline-flex text-sm font-semibold text-[#1b4d3e] underline hover:text-[#143b2f]"
-      >
-        Explore all 28 supported languages →
-      </a>
+    <div class="space-y-4">
+      <div class="rounded-xl border border-[#e7e5e0] bg-[#eef5f2]/70 p-5">
+        <h2 class="font-display text-lg font-bold text-[#143b2f]">
+          Safe Dining Tip for Travelers
+        </h2>
+        <p class="mt-2 text-[15px] leading-relaxed text-[#18181b]">{tips.diningTip}</p>
+      </div>
+
+      <div class="rounded-xl border border-[#e7e5e0] bg-[#faf9f6] p-5">
+        <h3 class="font-display text-base font-bold text-[#18181b]">
+          Local Allergen Labeling Standards
+        </h3>
+        <p class="mt-1.5 text-[14.5px] leading-relaxed text-[#57534e]">{tips.labelingNote}</p>
+        <div class="mt-4 flex flex-wrap gap-4 text-sm font-semibold">
+          <a href="/guides/hidden-allergens-world-cuisines/" class="text-[#1b4d3e] underline hover:text-[#143b2f]">
+            Read our World Cuisines Guide →
+          </a>
+          <a href="/" class="text-[#57534e] underline hover:text-[#18181b]">
+            All 28 languages
+          </a>
+        </div>
+      </div>
     </div>
   </section>
 </BaseLayout>
