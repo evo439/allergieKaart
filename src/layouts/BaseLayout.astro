@@ -17,6 +17,10 @@ interface Props {
   canonicalPath?: string;
   hreflangs?: HreflangLink[];
   noindex?: boolean;
+  ogImage?: string;
+  ogImageWidth?: number;
+  ogImageHeight?: number;
+  ogImageAlt?: string;
   jsonLd?: Record<string, unknown> | Array<Record<string, unknown>>;
 }
 
@@ -27,12 +31,19 @@ const {
   canonicalPath = Astro.url.pathname,
   hreflangs = [],
   noindex = false,
+  ogImage,
+  ogImageWidth,
+  ogImageHeight,
+  ogImageAlt,
   jsonLd,
 } = Astro.props;
 
 const ui = getUiLocale(uiLang);
 const canonicalUrl = new URL(canonicalPath, siteConfig.domain).toString();
-const ogImageUrl = new URL(siteConfig.defaultOgImage, siteConfig.domain).toString();
+const ogImageUrl = new URL(ogImage ?? siteConfig.defaultOgImage, siteConfig.domain).toString();
+const resolvedOgWidth = ogImage ? ogImageWidth : 1200;
+const resolvedOgHeight = ogImage ? ogImageHeight : 630;
+const resolvedOgAlt = ogImageAlt ?? title;
 
 const defaultHreflangs: HreflangLink[] =
   hreflangs.length > 0
@@ -106,7 +117,10 @@ const jsonLdList = Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : [];
       })();
     </script>
 
-    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <meta
+      name="robots"
+      content={noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large'}
+    />
 
     {defaultHreflangs.map((alt) => (
       <link rel="alternate" hreflang={alt.lang} href={alt.href} />
@@ -119,10 +133,14 @@ const jsonLdList = Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : [];
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:image" content={ogImageUrl} />
+    {resolvedOgWidth && <meta property="og:image:width" content={String(resolvedOgWidth)} />}
+    {resolvedOgHeight && <meta property="og:image:height" content={String(resolvedOgHeight)} />}
+    <meta property="og:image:alt" content={resolvedOgAlt} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageUrl} />
+    <meta name="twitter:image:alt" content={resolvedOgAlt} />
 
     <!-- Google Consent Mode v2 (Default Denied before any tags load) -->
     <script is:inline>

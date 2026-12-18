@@ -20,6 +20,7 @@ const jsonLd = [
     '@type': 'WebApplication',
     name: `${siteConfig.brandName} Allergy Card Builder`,
     url: siteConfig.domain,
+    image: new URL(siteConfig.defaultOgImage, siteConfig.domain).toString(),
     applicationCategory: 'HealthApplication',
     operatingSystem: 'Any',
     isAccessibleForFree: true,

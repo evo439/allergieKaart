@@ -29,6 +29,7 @@ const jsonLd = [
     name: `${siteConfig.brandName} Allergy Card Builder`,
     url: `${siteConfig.domain}/${uiLang}/`,
     inLanguage: uiLang,
+    image: new URL(siteConfig.defaultOgImage, siteConfig.domain).toString(),
     applicationCategory: 'HealthApplication',
     operatingSystem: 'Any',
     isAccessibleForFree: true,
