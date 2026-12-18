@@ -176,7 +176,7 @@ export function CookieConsent({ uiLang, ga4Id, adsenseId }: CookieConsentProps) 
       <dialog
         ref={dialogRef}
         aria-labelledby="cookie-dialog-heading"
-        className="w-full max-w-lg rounded-2xl bg-white p-0 shadow-2xl open:block"
+        className="m-auto w-full max-w-lg rounded-2xl bg-white p-0 shadow-2xl open:block"
         {...closedByProps}
       >
         <div className="relative rounded-2xl bg-white p-6">

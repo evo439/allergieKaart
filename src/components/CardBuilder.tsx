@@ -18,12 +18,15 @@ import {
 } from 'lucide-react';
 import {
   ALLERGEN_META,
+  isUmbrellaTagAllergen,
   KITCHEN_RULE_IDS,
   SEVERITY_LEVELS,
   TREE_NUT_IDS,
+  UMBRELLA_TAG_ALLERGEN_SPECIES,
   type AllergenId,
   type KitchenRuleId,
   type TreeNutId,
+  type UmbrellaTagAllergenId,
 } from '../data/allergen-meta';
 import {
   CARD_LANGUAGES,
@@ -36,7 +39,6 @@ import {
   buildDigitalCardUrl,
   createDefaultCardConfig,
   decodeCardState,
-  DEFAULT_PEANUT_ITEM_INDICES,
   deleteCardPreset,
   encodeCardState,
   loadSavedCards,
@@ -169,6 +171,9 @@ export function CardBuilder({
   const [searchQuery, setSearchQuery] = useState('');
   const [customItemInput, setCustomItemInput] = useState('');
   const [customNutInput, setCustomNutInput] = useState('');
+  const [customUmbrellaInputs, setCustomUmbrellaInputs] = useState<
+    Partial<Record<UmbrellaTagAllergenId, string>>
+  >({});
   const [autoTranslate, setAutoTranslate] = useState(false);
   const [isAutoTranslateWarningOpen, setIsAutoTranslateWarningOpen] = useState(false);
   const [pendingTranslateField, setPendingTranslateField] = useState<
@@ -276,14 +281,24 @@ export function CardBuilder({
     }));
   };
 
-  const togglePeanutItem = (idx: number) => {
+  const toggleUmbrellaItem = (allergenId: UmbrellaTagAllergenId, idx: number) => {
+    const allowed = UMBRELLA_TAG_ALLERGEN_SPECIES[allergenId] as readonly number[];
     setConfig((prev) => {
-      const exists = prev.peanutItems.includes(idx);
+      const current = prev.umbrellaItems[allergenId]?.length
+        ? prev.umbrellaItems[allergenId]!
+        : [...allowed];
+      const exists = current.includes(idx);
+      let next: number[];
       if (exists) {
-        if (prev.peanutItems.length === 1) return prev;
-        return { ...prev, peanutItems: prev.peanutItems.filter((i) => i !== idx) };
+        if (current.length === 1) return prev;
+        next = current.filter((i) => i !== idx);
+      } else {
+        next = [...current, idx].sort((a, b) => a - b);
       }
-      return { ...prev, peanutItems: [...prev.peanutItems, idx].sort((a, b) => a - b) };
+      return {
+        ...prev,
+        umbrellaItems: { ...prev.umbrellaItems, [allergenId]: next },
+      };
     });
   };
 
@@ -397,6 +412,36 @@ export function CardBuilder({
     }
   };
 
+  const handleAddCustomUmbrellaItem = async (umbrellaId: UmbrellaTagAllergenId) => {
+    const cleaned = (customUmbrellaInputs[umbrellaId] || '').trim();
+    if (!cleaned || isTranslatingCustom) return;
+    setCustomUmbrellaInputs((prev) => ({ ...prev, [umbrellaId]: '' }));
+
+    let finalValue = cleaned;
+    if (autoTranslate) {
+      setIsTranslatingCustom(true);
+      try {
+        const res = await translateCustomTerm(cleaned, uiLang, config.targetLang);
+        finalValue = res.text || cleaned;
+      } finally {
+        setIsTranslatingCustom(false);
+      }
+    }
+
+    setConfig((prev) => {
+      const existing = prev.customUmbrellaItems[umbrellaId] || [];
+      if (existing.includes(finalValue)) return prev;
+      return {
+        ...prev,
+        customUmbrellaItems: {
+          ...prev.customUmbrellaItems,
+          [umbrellaId]: [...existing, finalValue],
+        },
+      };
+    });
+    announce(`${finalValue} added`);
+  };
+
   const handleCustomNutKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter') {
       e.preventDefault();
@@ -483,16 +528,14 @@ export function CardBuilder({
     });
   }, [showAllAllergens, searchQuery, targetLocale, uiCardLocale]);
 
-  const hasPeanut = config.allergens.includes('peanut');
   const hasTreeNut = config.allergens.includes('treenut');
-  const hasOtherAllergens = config.allergens.some((id) => id !== 'peanut' && id !== 'treenut');
+  const selectedUmbrellaTagAllergens = config.allergens.filter(isUmbrellaTagAllergen);
+  const hasAnySelectedAllergen = config.allergens.length > 0;
 
   const digitalCardHref =
     typeof window !== 'undefined'
       ? buildDigitalCardUrl(config)
       : `/card/#card=${encodeCardState(config)}`;
-
-  const peanutTagLabels = uiCardLocale.allergens.peanut?.tags || enCardLocale.allergens.peanut.tags;
 
   const formatDimensions =
     previewFormat === 'wallet'
@@ -690,9 +733,19 @@ export function CardBuilder({
           {/* SECTION 2: Top 14 Allergens + On-Demand All 28 & Custom */}
           <div className="p-5 sm:p-6">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h2 className="font-display text-lg font-bold text-[#18181b] sm:text-xl">
-                2. {ui.builder.step2Title}
-              </h2>
+              <div className="flex items-center gap-2">
+                <h2 className="font-display text-lg font-bold text-[#18181b] sm:text-xl">
+                  2. {ui.builder.step2Title}
+                </h2>
+                {config.allergens.length + config.customTags.length > 0 && (
+                  <span
+                    className="inline-flex items-center rounded-full bg-[#eef5f2] px-2.5 py-0.5 text-xs font-bold text-[#143b2f] tabular-nums"
+                    aria-live="polite"
+                  >
+                    {config.allergens.length + config.customTags.length}
+                  </span>
+                )}
+              </div>
               <span className="text-sm text-[#57534e]">{ui.builder.step2Desc}</span>
             </div>
 
@@ -862,58 +915,9 @@ export function CardBuilder({
               </div>
             )}
 
-            {/* Context-Sensitive Sub-Item Opt-Ins */}
-            {(hasPeanut || hasTreeNut || hasOtherAllergens) && (
+            {/* Uniform Context-Sensitive Options: 1) Individual species for umbrella allergens, 2) Hidden ingredient examples for all allergens */}
+            {hasAnySelectedAllergen && (
               <div className="mt-4 space-y-3 rounded-xl border border-[#e7e5e0] bg-[#faf9f6] p-4">
-                {hasPeanut && (
-                  <div>
-                    <label
-                      htmlFor={`${baseId}-peanut-details`}
-                      className="brand-checkbox-wrap flex cursor-pointer items-center gap-2.5 text-sm font-semibold text-[#18181b]"
-                    >
-                      <input
-                        id={`${baseId}-peanut-details`}
-                        type="checkbox"
-                        checked={config.showPeanutDetails}
-                        onChange={(e) =>
-                          setConfig((prev) => ({
-                            ...prev,
-                            showPeanutDetails: e.target.checked,
-                            peanutItems:
-                              prev.peanutItems.length > 0
-                                ? prev.peanutItems
-                                : [...DEFAULT_PEANUT_ITEM_INDICES],
-                          }))
-                        }
-                        className="fallback-checkbox h-4 w-4 rounded"
-                      />
-                      <span>{ui.builder.showPeanutItemsSeparatelyLabel}</span>
-                    </label>
-
-                    {config.showPeanutDetails && (
-                      <div className="mt-2.5 grid grid-cols-1 gap-2 pl-6 sm:grid-cols-2">
-                        {peanutTagLabels.map((label, idx) => {
-                          const checked = config.peanutItems.includes(idx);
-                          return (
-                            <label
-                              key={idx}
-                              className="brand-checkbox-wrap flex cursor-pointer items-center gap-2 rounded-lg border border-[#e7e5e0] bg-white px-3 py-2 text-[13px] font-medium text-[#18181b]"
-                            >
-                              <input
-                                type="checkbox"
-                                checked={checked}
-                                onChange={() => togglePeanutItem(idx)}
-                                className="fallback-checkbox h-4 w-4 rounded"
-                              />
-                              <span className="truncate">{label}</span>
-                            </label>
-                          );
-                        })}
-                      </div>
-                    )}
-                  </div>
-                )}
-
                 {hasTreeNut && (
                   <div>
                     <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1050,23 +1054,192 @@ export function CardBuilder({
                   </div>
                 )}
 
-                {hasOtherAllergens && (
-                  <label
-                    htmlFor={`${baseId}-hidden-sources`}
-                    className="brand-checkbox-wrap flex cursor-pointer items-center gap-2.5 text-sm font-medium text-[#57534e]"
-                  >
-                    <input
-                      id={`${baseId}-hidden-sources`}
-                      type="checkbox"
-                      checked={config.showHiddenSources}
-                      onChange={(e) =>
-                        setConfig((prev) => ({ ...prev, showHiddenSources: e.target.checked }))
-                      }
-                      className="fallback-checkbox h-4 w-4 rounded"
-                    />
-                    <span>{ui.builder.showHiddenSourcesLabel}</span>
-                  </label>
-                )}
+                {selectedUmbrellaTagAllergens.map((umbrellaId) => {
+                  const speciesIndices = UMBRELLA_TAG_ALLERGEN_SPECIES[umbrellaId] as readonly number[];
+                  const tags =
+                    uiCardLocale.allergens[umbrellaId]?.tags ||
+                    enCardLocale.allergens[umbrellaId].tags;
+                  const allergenDisplayName =
+                    uiCardLocale.allergens[umbrellaId]?.name ||
+                    enCardLocale.allergens[umbrellaId].name;
+                  const isExpanded = Boolean(config.showUmbrellaDetails[umbrellaId]);
+                  const chosenIndices = config.umbrellaItems[umbrellaId]?.length
+                    ? config.umbrellaItems[umbrellaId]!
+                    : [...speciesIndices];
+
+                  return (
+                    <div key={umbrellaId}>
+                      <label
+                        htmlFor={`${baseId}-umbrella-${umbrellaId}`}
+                        className="brand-checkbox-wrap flex cursor-pointer items-center gap-2.5 text-sm font-semibold text-[#18181b]"
+                      >
+                        <input
+                          id={`${baseId}-umbrella-${umbrellaId}`}
+                          type="checkbox"
+                          checked={isExpanded}
+                          onChange={(e) => {
+                            const nextChecked = e.target.checked;
+                            setConfig((prev) => ({
+                              ...prev,
+                              showUmbrellaDetails: {
+                                ...prev.showUmbrellaDetails,
+                                [umbrellaId]: nextChecked,
+                              },
+                              umbrellaItems: {
+                                ...prev.umbrellaItems,
+                                [umbrellaId]:
+                                  prev.umbrellaItems[umbrellaId]?.length
+                                    ? prev.umbrellaItems[umbrellaId]
+                                    : [...speciesIndices],
+                              },
+                            }));
+                          }}
+                          className="fallback-checkbox h-4 w-4 rounded"
+                        />
+                        <span>
+                          {ui.builder.showSpecificTypesLabel.replace('{allergen}', allergenDisplayName)}
+                        </span>
+                      </label>
+
+                      {isExpanded && (
+                        <div className="mt-2.5 space-y-3 pl-6">
+                          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                            {speciesIndices.map((idx) => {
+                              const label = tags[idx];
+                              if (!label) return null;
+                              const checked = chosenIndices.includes(idx);
+                              return (
+                                <label
+                                  key={idx}
+                                  className="brand-checkbox-wrap flex cursor-pointer items-center gap-2 rounded-lg border border-[#e7e5e0] bg-white px-3 py-2 text-[13px] font-medium text-[#18181b]"
+                                >
+                                  <input
+                                    type="checkbox"
+                                    checked={checked}
+                                    onChange={() => toggleUmbrellaItem(umbrellaId, idx)}
+                                    className="fallback-checkbox h-4 w-4 rounded"
+                                  />
+                                  <span className="truncate">{label}</span>
+                                </label>
+                              );
+                            })}
+                          </div>
+
+                          {/* Add Custom Type + Auto-Translate Checkbox */}
+                          <div className="rounded-lg border border-[#e7e5e0] bg-white p-3">
+                            <div className="flex gap-2">
+                              <label
+                                htmlFor={`${baseId}-custom-${umbrellaId}`}
+                                className="visually-hidden"
+                              >
+                                {ui.builder.addCustomTypePlaceholder}
+                              </label>
+                              <input
+                                id={`${baseId}-custom-${umbrellaId}`}
+                                type="text"
+                                maxLength={60}
+                                value={customUmbrellaInputs[umbrellaId] || ''}
+                                onChange={(e) =>
+                                  setCustomUmbrellaInputs((prev) => ({
+                                    ...prev,
+                                    [umbrellaId]: e.target.value,
+                                  }))
+                                }
+                                onKeyDown={(e) => {
+                                  if (e.key === 'Enter') {
+                                    e.preventDefault();
+                                    if (e.nativeEvent.isComposing || e.keyCode === 229) return;
+                                    void handleAddCustomUmbrellaItem(umbrellaId);
+                                  }
+                                }}
+                                placeholder={ui.builder.addCustomTypePlaceholder}
+                                className="min-w-0 flex-1 rounded-lg border border-[#e7e5e0] bg-[#faf9f6] px-3 py-1.5 text-sm text-[#18181b] focus:border-[#1b4d3e] focus:bg-white"
+                              />
+                              <button
+                                type="button"
+                                disabled={isTranslatingCustom}
+                                onClick={() => void handleAddCustomUmbrellaItem(umbrellaId)}
+                                className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-[#1b4d3e] px-3.5 py-1.5 text-sm font-semibold text-white transition hover:bg-[#143b2f] disabled:opacity-60"
+                              >
+                                <Plus size={14} aria-hidden="true" />
+                                {isTranslatingCustom
+                                  ? ui.builder.translatingLabel
+                                  : ui.builder.addBtn}
+                              </button>
+                            </div>
+
+                            <label
+                              htmlFor={`${baseId}-auto-translate-${umbrellaId}`}
+                              className="brand-checkbox-wrap mt-2 inline-flex cursor-pointer items-center gap-2 text-[13px] font-medium text-[#57534e]"
+                            >
+                              <input
+                                id={`${baseId}-auto-translate-${umbrellaId}`}
+                                type="checkbox"
+                                checked={autoTranslate}
+                                onChange={(e) => handleToggleAutoTranslate(e.target.checked)}
+                                className="fallback-checkbox h-4 w-4 rounded"
+                              />
+                              <Languages size={14} className="text-[#1b4d3e]" aria-hidden="true" />
+                              <span>{ui.builder.autoTranslateLabel}</span>
+                            </label>
+                            {autoTranslate && (
+                              <p className="mt-1.5 text-xs leading-relaxed text-[#78716c]">
+                                {ui.builder.autoTranslateLangNote}
+                              </p>
+                            )}
+
+                            {(config.customUmbrellaItems[umbrellaId]?.length || 0) > 0 && (
+                              <div className="mt-2.5 flex flex-wrap gap-1.5">
+                                {(config.customUmbrellaItems[umbrellaId] || []).map((item) => (
+                                  <span
+                                    key={item}
+                                    className="inline-flex items-center gap-1.5 rounded-full border border-[#d6d3cd] bg-[#faf9f6] px-3 py-1 text-[13px] font-semibold text-[#18181b]"
+                                  >
+                                    {item}
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        setConfig((prev) => ({
+                                          ...prev,
+                                          customUmbrellaItems: {
+                                            ...prev.customUmbrellaItems,
+                                            [umbrellaId]: (
+                                              prev.customUmbrellaItems[umbrellaId] || []
+                                            ).filter((x) => x !== item),
+                                          },
+                                        }))
+                                      }
+                                      aria-label={`Remove ${item}`}
+                                      className="rounded-full p-0.5 text-[#57534e] hover:bg-[#e7e5e0]"
+                                    >
+                                      <X size={12} aria-hidden="true" />
+                                    </button>
+                                  </span>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+
+                <label
+                  htmlFor={`${baseId}-hidden-sources`}
+                  className="brand-checkbox-wrap flex cursor-pointer items-center gap-2.5 text-sm font-medium text-[#57534e]"
+                >
+                  <input
+                    id={`${baseId}-hidden-sources`}
+                    type="checkbox"
+                    checked={config.showHiddenSources}
+                    onChange={(e) =>
+                      setConfig((prev) => ({ ...prev, showHiddenSources: e.target.checked }))
+                    }
+                    className="fallback-checkbox h-4 w-4 rounded"
+                  />
+                  <span>{ui.builder.showHiddenSourcesLabel}</span>
+                </label>
               </div>
             )}
 

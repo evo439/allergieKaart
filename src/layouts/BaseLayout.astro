@@ -170,7 +170,7 @@ const jsonLdList = Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : [];
     </a>
 
     <header class="no-print sticky top-0 z-40 border-b border-[#e7e5e0] bg-[#faf9f6]/90 backdrop-blur-md">
-      <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
+      <div class="mx-auto flex max-w-[1344px] items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
         <a href={homePath} class="group flex items-center gap-2.5 text-[#18181b] no-underline">
           <svg width="34" height="34" viewBox="0 0 32 32" fill="none" aria-hidden="true" class="shrink-0 drop-shadow-2xs transition-transform group-hover:scale-[1.03]">
             <defs>
@@ -206,6 +206,12 @@ const jsonLdList = Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : [];
         </nav>
 
         <div class="flex items-center gap-2">
+          <a
+            href={guidesPath}
+            class="rounded-lg border border-[#e7e5e0] bg-white px-2.5 py-1.5 text-sm font-semibold text-[#18181b] transition hover:border-[#1b4d3e] hover:text-[#1b4d3e] md:hidden"
+          >
+            {ui.nav.guides}
+          </a>
           <label for="ui-lang-switcher" class="visually-hidden">
             {ui.nav.uiLanguageLabel}
           </label>
@@ -224,12 +230,12 @@ const jsonLdList = Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : [];
       </div>
     </header>
 
-    <main id="main-content" tabindex="-1" class="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
+    <main id="main-content" tabindex="-1" class="mx-auto w-full max-w-[1344px] flex-1 px-4 py-6 sm:px-6 sm:py-8">
       <slot />
     </main>
 
     <footer class="no-print mt-14 border-t border-[#e7e5e0] bg-white">
-      <div class="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+      <div class="mx-auto max-w-[1344px] px-4 py-8 sm:px-6">
         <div class="flex flex-col justify-between gap-6 md:flex-row md:items-center">
           <div class="max-w-lg">
             <div class="font-display text-base font-bold text-[#18181b]">

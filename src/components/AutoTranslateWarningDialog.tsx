@@ -75,7 +75,7 @@ export function AutoTranslateWarningDialog({
     <dialog
       ref={dialogRef}
       aria-labelledby={titleId}
-      className="w-full max-w-md rounded-2xl bg-white p-0 shadow-2xl open:block"
+      className="m-auto w-full max-w-md rounded-2xl bg-white p-0 shadow-2xl open:block"
       {...closedByProps}
     >
       <div className="relative rounded-2xl bg-white p-6">

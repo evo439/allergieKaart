@@ -114,7 +114,7 @@ export function CardPreviewDialog({
     <dialog
       ref={dialogRef}
       aria-labelledby={titleId}
-      className="card-fullscreen-dialog p-0"
+      className="card-fullscreen-dialog m-auto p-0"
       {...closedByProps}
     >
       {open && (

@@ -3,7 +3,12 @@ import QRCode from 'qrcode';
 import { AlertTriangle, PhoneCall, ShieldAlert, UtensilsCrossed } from 'lucide-react';
 import type { CardLocale } from '../data/card-locales';
 import { getCardLanguage } from '../data/languages';
-import type { AllergenId, SeverityLevel } from '../data/allergen-meta';
+import {
+  isUmbrellaTagAllergen,
+  UMBRELLA_TAG_ALLERGEN_SPECIES,
+  type AllergenId,
+  type SeverityLevel,
+} from '../data/allergen-meta';
 import type { CardConfig } from '../utils/cardState';
 import { buildDigitalCardUrl } from '../utils/cardState';
 import { AllergenVectorIcon, KitchenRuleVectorIcon } from './icons/AllergenIcons';
@@ -112,30 +117,48 @@ function QrSvg({ url, size }: { url: string; size: number }) {
 
 function collectDetailItems(config: CardConfig, locale: CardLocale): string[] {
   const items: string[] = [];
+  const pushUnique = (val: string | undefined) => {
+    if (val && !items.includes(val)) items.push(val);
+  };
+
   for (const id of config.allergens) {
-    if (id === 'peanut') {
-      if (config.showPeanutDetails) {
-        const allPeanutTags = locale.allergens.peanut?.tags || [];
-        for (const idx of config.peanutItems) {
-          const item = allPeanutTags[idx];
-          if (item && !items.includes(item)) items.push(item);
-        }
-      }
-    } else if (id === 'treenut') {
+    const tags = locale.allergens[id]?.tags || [];
+
+    if (id === 'treenut') {
       if (config.showTreeNutDetails) {
         for (const nutId of config.treeNuts) {
-          const nutLabel = locale.treeNuts[nutId];
-          if (nutLabel && !items.includes(nutLabel)) items.push(nutLabel);
+          pushUnique(locale.treeNuts[nutId]);
         }
         for (const customNut of config.customNuts || []) {
-          if (customNut && !items.includes(customNut)) items.push(customNut);
+          pushUnique(customNut);
+        }
+      }
+      if (config.showHiddenSources) {
+        // When individual nuts are already listed, append only the hidden-source tags (oils, marzipan, traces)
+        const hiddenTags = config.showTreeNutDetails ? tags.slice(2) : tags;
+        for (const t of hiddenTags) pushUnique(t);
+      }
+    } else if (isUmbrellaTagAllergen(id)) {
+      const speciesIndices = UMBRELLA_TAG_ALLERGEN_SPECIES[id] as readonly number[];
+      const showSpecies = Boolean(config.showUmbrellaDetails?.[id]);
+      if (showSpecies) {
+        const chosen = config.umbrellaItems?.[id]?.length ? config.umbrellaItems[id]! : speciesIndices;
+        for (const idx of chosen) pushUnique(tags[idx]);
+        for (const customItem of config.customUmbrellaItems?.[id] || []) {
+          pushUnique(customItem);
+        }
+      }
+      if (config.showHiddenSources) {
+        for (let i = 0; i < tags.length; i++) {
+          if (showSpecies && speciesIndices.includes(i)) continue;
+          pushUnique(tags[i]);
         }
       }
     } else if (config.showHiddenSources) {
-      const tags = locale.allergens[id]?.tags || [];
-      for (const t of tags) {
-        if (!items.includes(t)) items.push(t);
-      }
+      for (const t of tags) pushUnique(t);
+    } else if (id === 'peanut' && config.showPeanutDetails) {
+      // Backwards compatibility for legacy shared QR URLs
+      for (const idx of config.peanutItems) pushUnique(tags[idx]);
     }
   }
   return items;
@@ -144,6 +167,10 @@ function collectDetailItems(config: CardConfig, locale: CardLocale): string[] {
 interface AllergenEntry {
   id?: AllergenId;
   label: string;
+}
+
+function visualLength(str: string): number {
+  return Array.from(str).reduce((sum, ch) => sum + (ch.charCodeAt(0) > 0x2e7f ? 1.65 : 1), 0);
 }
 
 export function CardRenderer({
@@ -197,46 +224,142 @@ export function CardRenderer({
   // 1. WALLET CARD — FRONT (514 x 324) — Swiss Medical Pass
   // =========================================================================
   if (variant === 'wallet' && side === 'front') {
-    const visibleDetails = detailItems.slice(0, 8);
-    const hasDetails = visibleDetails.length > 0;
+    const visibleDetails = detailItems;
+    const detailCount = visibleDetails.length;
+    const hasDetails = detailCount > 0;
     const count = allergenEntries.length;
     const isSingle = count === 1;
 
+    const detailVisualLen = visibleDetails.reduce((sum, item) => sum + visualLength(item), 0);
+    const totalVisualLen = allergenEntries.reduce((sum, e) => sum + visualLength(e.label), 0);
+
+    // Density tier based on actual visual text footprint of details (0 = none, 1 = light 1-2 lines, 2 = medium 3-4 lines, 3 = heavy 5+ lines)
+    const detailDensity = !hasDetails
+      ? 0
+      : detailCount <= 6 && detailVisualLen <= 110
+      ? 1
+      : detailCount <= 16 && detailVisualLen <= 265
+      ? 2
+      : 3;
+
+    const singleScale =
+      detailDensity === 0
+        ? { box: '68px', icon: 36, fontSize: totalVisualLen > 18 ? '30px' : '36px' }
+        : detailDensity === 1
+        ? { box: '58px', icon: 31, fontSize: totalVisualLen > 18 ? '27px' : '31px' }
+        : detailDensity === 2
+        ? { box: '50px', icon: 27, fontSize: totalVisualLen > 18 ? '24px' : '27px' }
+        : { box: '40px', icon: 21, fontSize: '21px' };
+
     const chipScale =
       count <= 2
-        ? {
-            fontSize: hasDetails ? '16px' : '19.5px',
-            pad: hasDetails ? 'px-2.5 py-1.5' : 'px-3.5 py-2',
-            iconBox: hasDetails ? 'h-6 w-6' : 'h-7 w-7',
-            icon: hasDetails ? 15 : 18,
-          }
+        ? detailDensity === 0
+          ? {
+              fontSize: totalVisualLen > 42 ? '20px' : '23px',
+              pad: 'px-4 py-2.5',
+              iconBox: 'h-8 w-8',
+              icon: 20,
+            }
+          : detailDensity === 1
+          ? {
+              fontSize: totalVisualLen > 40 ? '19px' : '21.5px',
+              pad: 'px-3.5 py-2',
+              iconBox: 'h-7 w-7',
+              icon: 18,
+            }
+          : detailDensity === 2
+          ? {
+              fontSize: totalVisualLen > 40 ? '18px' : '20px',
+              pad: 'px-3.5 py-2',
+              iconBox: 'h-7 w-7',
+              icon: 18,
+            }
+          : {
+              fontSize: '15.5px',
+              pad: 'px-2.5 py-1.5',
+              iconBox: 'h-6 w-6',
+              icon: 15,
+            }
         : count <= 4
-        ? {
-            fontSize: hasDetails ? '13.5px' : '16px',
-            pad: hasDetails ? 'px-2.5 py-1' : 'px-3 py-1.5',
-            iconBox: hasDetails ? 'h-5 w-5' : 'h-6 w-6',
-            icon: hasDetails ? 13 : 15,
-          }
+        ? detailDensity === 0
+          ? {
+              fontSize: totalVisualLen > 60 ? '17.5px' : '19.5px',
+              pad: 'px-3.5 py-2',
+              iconBox: 'h-7 w-7',
+              icon: 18,
+            }
+          : detailDensity === 1
+          ? {
+              fontSize: totalVisualLen > 56 ? '16px' : '17.5px',
+              pad: 'px-3 py-1.5',
+              iconBox: 'h-6 w-6',
+              icon: 16,
+            }
+          : detailDensity === 2
+          ? {
+              fontSize: totalVisualLen > 56 ? '15px' : '16.5px',
+              pad: 'px-3 py-1.5',
+              iconBox: 'h-6 w-6',
+              icon: 15,
+            }
+          : {
+              fontSize: '13px',
+              pad: 'px-2 py-1',
+              iconBox: 'h-5 w-5',
+              icon: 13,
+            }
         : count <= 6
-        ? {
-            fontSize: hasDetails ? '12px' : '14px',
-            pad: hasDetails ? 'px-2 py-1' : 'px-2.5 py-1.5',
-            iconBox: 'h-5 w-5',
-            icon: 13,
-          }
+        ? detailDensity === 0
+          ? {
+              fontSize: totalVisualLen > 78 ? '14.5px' : '16px',
+              pad: 'px-3 py-1.5',
+              iconBox: 'h-6 w-6',
+              icon: 15,
+            }
+          : detailDensity <= 2 && totalVisualLen <= 76
+          ? {
+              fontSize: '13.5px',
+              pad: 'px-2.5 py-1',
+              iconBox: 'h-5 w-5',
+              icon: 13,
+            }
+          : {
+              fontSize: '11.5px',
+              pad: 'px-1.5 py-0.5',
+              iconBox: 'h-4 w-4',
+              icon: 11,
+            }
         : count <= 10
-        ? {
-            fontSize: hasDetails ? '12px' : '13.5px',
-            pad: hasDetails ? 'px-2 py-0.5' : 'px-2.5 py-1',
-            iconBox: 'h-4 w-4',
-            icon: 12,
-          }
+        ? detailDensity <= 1 && totalVisualLen <= 95
+          ? {
+              fontSize: detailDensity === 0 ? '13.5px' : '12.5px',
+              pad: detailDensity === 0 ? 'px-2.5 py-1' : 'px-2 py-0.5',
+              iconBox: 'h-4 w-4',
+              icon: 12,
+            }
+          : {
+              fontSize: '10.5px',
+              pad: 'px-1.5 py-0.5',
+              iconBox: 'h-4 w-4',
+              icon: 10,
+            }
         : {
-            fontSize: hasDetails ? '11px' : '12px',
+            fontSize: detailDensity >= 2 ? '10px' : hasDetails ? '11px' : '12px',
             pad: 'px-1.5 py-0.5',
             iconBox: 'h-4 w-4',
-            icon: 11,
+            icon: 10,
           };
+
+    const walletDetailFontSize =
+      detailCount <= 6
+        ? '12.5px'
+        : detailCount <= 9
+        ? '12px'
+        : detailVisualLen <= 265
+        ? '11.5px'
+        : detailVisualLen <= 360
+        ? '10.5px'
+        : '9.5px';
 
     return (
       <div
@@ -280,10 +403,22 @@ export function CardRenderer({
         </div>
 
         {/* Direct-on-Paper Allergen Hero Zone (No Nested Card) */}
-        <div className="flex min-h-0 flex-1 flex-col justify-center px-4 py-2.5">
+        <div
+          className={`flex min-h-0 flex-1 flex-col justify-center overflow-hidden px-4 ${
+            detailDensity >= 2 ? 'py-1.5' : 'py-2.5'
+          }`}
+        >
           <div
             className="font-semibold text-[#57534e]"
-            style={{ fontSize: count >= 9 ? '12.5px' : '14px', lineHeight: 1.25 }}
+            style={{
+              fontSize:
+                count >= 9 || detailDensity >= 3
+                  ? '12.5px'
+                  : detailDensity === 0 && count <= 4
+                  ? '15.5px'
+                  : '14.5px',
+              lineHeight: 1.22,
+            }}
           >
             {targetLocale.phrases.statementPrefix[config.severity]}
           </div>
@@ -299,12 +434,12 @@ export function CardRenderer({
               <span className="text-base font-semibold text-[#a8a29e]">—</span>
             </div>
           ) : isSingle ? (
-            <div className="mt-2.5 flex items-center gap-4">
+            <div className={`${detailDensity >= 2 ? 'mt-1.5' : 'mt-2.5'} flex items-center gap-4`}>
               <div
                 className="flex shrink-0 items-center justify-center rounded-xl border"
                 style={{
-                  width: hasDetails ? '48px' : '60px',
-                  height: hasDetails ? '48px' : '60px',
+                  width: singleScale.box,
+                  height: singleScale.box,
                   backgroundColor: palette.softBg,
                   borderColor: palette.softBorder,
                   color: palette.headerBg,
@@ -313,13 +448,13 @@ export function CardRenderer({
               >
                 <AllergenVectorIcon
                   id={allergenEntries[0].id || 'peanut'}
-                  size={hasDetails ? 26 : 32}
+                  size={singleScale.icon}
                 />
               </div>
               <div
                 className="min-w-0 flex-1 font-extrabold tracking-tight text-[#18181b]"
                 style={{
-                  fontSize: hasDetails ? '24px' : '32px',
+                  fontSize: singleScale.fontSize,
                   lineHeight: 1.1,
                 }}
               >
@@ -327,7 +462,11 @@ export function CardRenderer({
               </div>
             </div>
           ) : (
-            <div className={`mt-2 flex flex-wrap ${count >= 9 ? 'gap-1' : 'gap-1.5'}`}>
+            <div
+              className={`${detailDensity >= 2 ? 'mt-1.5' : detailDensity === 0 ? 'mt-3' : 'mt-2'} flex flex-wrap ${
+                count >= 9 || detailDensity >= 3 ? 'gap-1' : detailDensity === 0 && count <= 4 ? 'gap-2.5' : 'gap-1.5'
+              }`}
+            >
               {allergenEntries.map((entry, idx) => (
                 <span
                   key={`${entry.label}-${idx}`}
@@ -358,9 +497,11 @@ export function CardRenderer({
             <div
               lang={config.referenceLang}
               dir={refLangObj.dir}
-              className={`mt-2 flex items-baseline gap-1.5 border-t border-[#efede8] pt-1.5 text-[12.5px] leading-snug text-[#57534e] ${refScriptClass}`}
+              className={`${
+                detailDensity >= 2 ? 'mt-1.5 pt-1' : 'mt-2 pt-1.5'
+              } flex items-baseline gap-1.5 border-t border-[#efede8] text-[12px] leading-snug text-[#57534e] ${refScriptClass}`}
             >
-              <span className="shrink-0 rounded bg-[#eef5f2] px-1.5 py-0.5 text-[11px] font-bold text-[#143b2f]">
+              <span className="shrink-0 rounded bg-[#eef5f2] px-1.5 py-0.5 text-[10.5px] font-bold text-[#143b2f]">
                 {refLangObj.nativeName}
               </span>
               <span className="truncate font-semibold text-[#18181b]">{refHeadlineText}</span>
@@ -370,29 +511,69 @@ export function CardRenderer({
 
         {/* Hairline-Separated Secondary Band (Details OR Chef Confirmation) */}
         {hasDetails ? (
-          <div className="shrink-0 border-t border-[#e7e5e0] bg-[#faf9f6] px-4 py-1.5">
+          <div
+            className={`shrink-0 border-t border-[#e7e5e0] bg-[#faf9f6] px-4 ${
+              detailCount >= 10 ? 'py-1' : 'py-1.5'
+            }`}
+          >
             <div
-              className="mb-1 font-extrabold tracking-wider uppercase"
-              style={{ color: palette.badgeText, fontSize: '11px' }}
+              className="mb-0.5 font-extrabold tracking-wider uppercase"
+              style={{ color: palette.badgeText, fontSize: detailCount >= 10 ? '10px' : '11px' }}
             >
               {targetLocale.phrases.avoidHeading}
             </div>
-            <div className="grid grid-cols-2 gap-x-3 gap-y-0.5">
-              {visibleDetails.map((item, i) => (
-                <div
-                  key={i}
-                  className="flex items-center gap-1.5 truncate font-semibold text-[#18181b]"
-                  style={{ fontSize: '12.5px', lineHeight: 1.26 }}
-                >
+            {detailCount <= 6 ? (
+              <div className="grid grid-cols-2 gap-x-3 gap-y-0.5">
+                {visibleDetails.map((item, i) => (
+                  <div
+                    key={i}
+                    className="flex items-center gap-1.5 truncate font-semibold text-[#18181b]"
+                    style={{ fontSize: walletDetailFontSize, lineHeight: 1.25 }}
+                  >
+                    <span
+                      className="h-1.5 w-1.5 shrink-0 rounded-full"
+                      style={{ backgroundColor: palette.dot }}
+                      aria-hidden="true"
+                    />
+                    <span className="truncate">{item}</span>
+                  </div>
+                ))}
+              </div>
+            ) : detailCount <= 9 ? (
+              <div className="grid grid-cols-3 gap-x-2.5 gap-y-0.5">
+                {visibleDetails.map((item, i) => (
+                  <div
+                    key={i}
+                    className="flex items-center gap-1 truncate font-semibold text-[#18181b]"
+                    style={{ fontSize: walletDetailFontSize, lineHeight: 1.24 }}
+                  >
+                    <span
+                      className="h-1.5 w-1.5 shrink-0 rounded-full"
+                      style={{ backgroundColor: palette.dot }}
+                      aria-hidden="true"
+                    />
+                    <span className="truncate">{item}</span>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="flex flex-wrap gap-x-2.5 gap-y-0.5">
+                {visibleDetails.map((item, i) => (
                   <span
-                    className="h-1.5 w-1.5 shrink-0 rounded-full"
-                    style={{ backgroundColor: palette.dot }}
-                    aria-hidden="true"
-                  />
-                  <span className="truncate">{item}</span>
-                </div>
-              ))}
-            </div>
+                    key={i}
+                    className="inline-flex items-center gap-1 font-semibold text-[#18181b]"
+                    style={{ fontSize: walletDetailFontSize, lineHeight: 1.2 }}
+                  >
+                    <span
+                      className="h-1 w-1 shrink-0 rounded-full"
+                      style={{ backgroundColor: palette.dot }}
+                      aria-hidden="true"
+                    />
+                    <span>{item}</span>
+                  </span>
+                ))}
+              </div>
+            )}
           </div>
         ) : (
           <div
@@ -418,14 +599,14 @@ export function CardRenderer({
         {/* Full-Bleed Anchored Severity Warning Footer */}
         <div
           className={`shrink-0 border-t px-4 text-center font-extrabold ${
-            !hasDetails && count <= 4 ? 'py-2.5' : 'py-1.5'
+            !hasDetails && count <= 4 ? 'py-2.5' : detailDensity >= 2 ? 'py-1' : 'py-1.5'
           }`}
           style={{
             backgroundColor: palette.softBg,
             borderTopColor: palette.softBorder,
             color: palette.badgeText,
-            fontSize: !hasDetails && count <= 4 ? '14px' : '12.5px',
-            lineHeight: 1.25,
+            fontSize: !hasDetails && count <= 4 ? '14px' : detailDensity >= 3 ? '11.5px' : '12.5px',
+            lineHeight: 1.22,
           }}
         >
           {targetLocale.phrases.severityWarning[config.severity]}
@@ -442,10 +623,8 @@ export function CardRenderer({
     const ruleCount = visibleRules.length;
     const hasQr = config.includeQr && Boolean(qrUrl);
 
-    const visualLen = (str: string) =>
-      Array.from(str).reduce((sum, ch) => sum + (ch.charCodeAt(0) > 0x2e7f ? 1.65 : 1), 0);
     const maxRuleVisualLen = visibleRules.reduce(
-      (max, id) => Math.max(max, visualLen(targetLocale.kitchenRules[id] || '')),
+      (max, id) => Math.max(max, visualLength(targetLocale.kitchenRules[id] || '')),
       0
     );
 
@@ -585,37 +764,39 @@ export function CardRenderer({
   // 3. A6 KITCHEN CARD — FRONT (525 x 740) — High-Visibility Chef Pass
   // =========================================================================
   if (variant === 'a6' && side === 'front') {
-    const visibleDetails = detailItems.slice(0, 16);
-    const hasDetails = visibleDetails.length > 0;
+    const visibleDetails = detailItems;
+    const a6DetailCount = visibleDetails.length;
+    const hasDetails = a6DetailCount > 0;
     const count = allergenEntries.length;
     const isSingle = count === 1;
+    const denseDetails = a6DetailCount >= 19;
 
     const a6GridCols = count <= 4 ? 'grid-cols-1' : 'grid-cols-2';
     const a6ItemStyle =
       count <= 3
         ? {
-            fontSize: hasDetails ? '22px' : '27px',
-            pad: hasDetails ? 'px-4 py-3' : 'px-4 py-3.5',
-            iconBox: hasDetails ? 'h-10 w-10' : 'h-12 w-12',
-            icon: hasDetails ? 21 : 25,
+            fontSize: denseDetails ? '19px' : hasDetails ? '22px' : '27px',
+            pad: denseDetails ? 'px-3.5 py-2' : hasDetails ? 'px-4 py-3' : 'px-4 py-3.5',
+            iconBox: denseDetails ? 'h-9 w-9' : hasDetails ? 'h-10 w-10' : 'h-12 w-12',
+            icon: denseDetails ? 19 : hasDetails ? 21 : 25,
           }
         : count === 4
         ? {
-            fontSize: hasDetails ? '18.5px' : '22px',
-            pad: 'px-3.5 py-2.5',
-            iconBox: 'h-9 w-9',
-            icon: 19,
+            fontSize: denseDetails ? '16.5px' : hasDetails ? '18.5px' : '22px',
+            pad: denseDetails ? 'px-3 py-2' : 'px-3.5 py-2.5',
+            iconBox: denseDetails ? 'h-8 w-8' : 'h-9 w-9',
+            icon: denseDetails ? 17 : 19,
           }
         : count <= 8
         ? {
-            fontSize: hasDetails ? '14.5px' : '17px',
-            pad: 'px-3 py-2',
-            iconBox: 'h-8 w-8',
-            icon: 17,
+            fontSize: denseDetails ? '13.5px' : hasDetails ? '14.5px' : '17px',
+            pad: denseDetails ? 'px-2.5 py-1.5' : 'px-3 py-2',
+            iconBox: denseDetails ? 'h-7 w-7' : 'h-8 w-8',
+            icon: denseDetails ? 15 : 17,
           }
         : count <= 12
         ? {
-            fontSize: hasDetails ? '13px' : '14.5px',
+            fontSize: denseDetails ? '12px' : hasDetails ? '13px' : '14.5px',
             pad: 'px-2.5 py-1.5',
             iconBox: 'h-7 w-7',
             icon: 15,
@@ -753,36 +934,78 @@ export function CardRenderer({
 
         {/* Hairline-Separated Specific Avoid Band */}
         {hasDetails && (
-          <div className="shrink-0 border-t border-[#e7e5e0] bg-[#faf9f6] px-6 py-3.5">
+          <div
+            className={`shrink-0 border-t border-[#e7e5e0] bg-[#faf9f6] px-6 ${
+              a6DetailCount >= 19 ? 'py-2.5' : 'py-3.5'
+            }`}
+          >
             <div
-              className="mb-2 text-[12.5px] font-extrabold tracking-wider uppercase"
+              className="mb-1.5 text-[12px] font-extrabold tracking-wider uppercase"
               style={{ color: palette.badgeText }}
             >
               {targetLocale.phrases.avoidHeading}
             </div>
-            <div className="grid grid-cols-2 gap-x-4 gap-y-1.5">
-              {visibleDetails.map((item, i) => (
-                <div
-                  key={i}
-                  className="flex items-center gap-2 text-[15px] leading-snug font-semibold text-[#18181b]"
-                >
+            {a6DetailCount <= 10 ? (
+              <div className="grid grid-cols-2 gap-x-4 gap-y-1.5">
+                {visibleDetails.map((item, i) => (
+                  <div
+                    key={i}
+                    className="flex items-center gap-2 text-[15px] leading-snug font-semibold text-[#18181b]"
+                  >
+                    <span
+                      className="h-1.5 w-1.5 shrink-0 rounded-full"
+                      style={{ backgroundColor: palette.dot }}
+                      aria-hidden="true"
+                    />
+                    <span className="truncate">{item}</span>
+                  </div>
+                ))}
+              </div>
+            ) : a6DetailCount <= 18 ? (
+              <div className="grid grid-cols-3 gap-x-3 gap-y-1">
+                {visibleDetails.map((item, i) => (
+                  <div
+                    key={i}
+                    className="flex items-center gap-1.5 text-[13px] leading-snug font-semibold text-[#18181b]"
+                  >
+                    <span
+                      className="h-1.5 w-1.5 shrink-0 rounded-full"
+                      style={{ backgroundColor: palette.dot }}
+                      aria-hidden="true"
+                    />
+                    <span className="truncate">{item}</span>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="flex flex-wrap gap-x-3 gap-y-1">
+                {visibleDetails.map((item, i) => (
                   <span
-                    className="h-1.5 w-1.5 shrink-0 rounded-full"
-                    style={{ backgroundColor: palette.dot }}
-                    aria-hidden="true"
-                  />
-                  <span className="truncate">{item}</span>
-                </div>
-              ))}
-            </div>
+                    key={i}
+                    className={`inline-flex items-center gap-1.5 leading-tight font-semibold text-[#18181b] ${
+                      a6DetailCount <= 28 ? 'text-[12px]' : 'text-[11px]'
+                    }`}
+                  >
+                    <span
+                      className="h-1.5 w-1.5 shrink-0 rounded-full"
+                      style={{ backgroundColor: palette.dot }}
+                      aria-hidden="true"
+                    />
+                    <span>{item}</span>
+                  </span>
+                ))}
+              </div>
+            )}
             {showBilingual && refDetailItems.length > 0 && (
               <div
                 lang={config.referenceLang}
                 dir={refLangObj.dir}
-                className={`mt-2.5 border-t border-[#e7e5e0] pt-2 text-[13px] text-[#57534e] ${refScriptClass}`}
+                className={`mt-2 border-t border-[#e7e5e0] pt-1.5 leading-snug text-[#57534e] ${
+                  refDetailItems.length >= 16 ? 'text-[11.5px]' : 'text-[13px]'
+                } ${refScriptClass}`}
               >
                 <span className="font-bold text-[#1b4d3e]">{refLangObj.nativeName}: </span>
-                <span>{refDetailItems.slice(0, 12).join(' · ')}</span>
+                <span>{refDetailItems.join(' · ')}</span>
               </div>
             )}
           </div>
@@ -934,36 +1157,38 @@ export function CardRenderer({
   // =========================================================================
   // 5. PHONE SCREEN 9:16 VERTICAL (450 x 800) — Full-Bleed Digital Pass
   // =========================================================================
-  const phoneDetails = detailItems.slice(0, 12);
-  const hasPhoneDetails = phoneDetails.length > 0;
+  const phoneDetails = detailItems;
+  const phoneDetailCount = phoneDetails.length;
+  const hasPhoneDetails = phoneDetailCount > 0;
   const phoneCount = allergenEntries.length;
   const isSinglePhone = phoneCount === 1;
+  const densePhoneDetails = phoneDetailCount >= 14;
 
   const phoneChipStyle =
     phoneCount <= 3
       ? {
-          fontSize: hasPhoneDetails ? '17.5px' : '20px',
-          pad: 'px-3 py-2',
-          iconBox: 'h-7 w-7',
-          icon: 18,
+          fontSize: densePhoneDetails ? '15.5px' : hasPhoneDetails ? '17.5px' : '20px',
+          pad: densePhoneDetails ? 'px-2.5 py-1.5' : 'px-3 py-2',
+          iconBox: densePhoneDetails ? 'h-6 w-6' : 'h-7 w-7',
+          icon: densePhoneDetails ? 16 : 18,
         }
       : phoneCount <= 6
       ? {
-          fontSize: hasPhoneDetails ? '14.5px' : '16.5px',
-          pad: 'px-2.5 py-1.5',
-          iconBox: 'h-6 w-6',
-          icon: 15,
+          fontSize: densePhoneDetails ? '13px' : hasPhoneDetails ? '14.5px' : '16.5px',
+          pad: densePhoneDetails ? 'px-2 py-1' : 'px-2.5 py-1.5',
+          iconBox: densePhoneDetails ? 'h-5 w-5' : 'h-6 w-6',
+          icon: densePhoneDetails ? 13 : 15,
         }
       : phoneCount <= 10
       ? {
-          fontSize: hasPhoneDetails ? '12.5px' : '14px',
-          pad: 'px-2.5 py-1',
+          fontSize: densePhoneDetails ? '11.5px' : hasPhoneDetails ? '12.5px' : '14px',
+          pad: 'px-2 py-1',
           iconBox: 'h-5 w-5',
-          icon: 13,
+          icon: 12,
         }
       : {
-          fontSize: '12px',
-          pad: 'px-2 py-1',
+          fontSize: densePhoneDetails ? '11px' : '12px',
+          pad: 'px-1.5 py-0.5',
           iconBox: 'h-4 w-4',
           icon: 11,
         };
@@ -1090,25 +1315,56 @@ export function CardRenderer({
 
       {/* Hairline-Separated Specific Avoid Band */}
       {hasPhoneDetails && (
-        <div className="shrink-0 border-t border-[#e7e5e0] bg-[#faf9f6] px-5 py-2.5">
+        <div
+          className={`shrink-0 border-t border-[#e7e5e0] bg-[#faf9f6] px-5 ${
+            phoneDetailCount >= 9 ? 'py-2' : 'py-2.5'
+          }`}
+        >
           <div
-            className="mb-1.5 text-[12px] font-extrabold tracking-wider uppercase"
+            className="mb-1 text-[11.5px] font-extrabold tracking-wider uppercase"
             style={{ color: palette.badgeText }}
           >
             {targetLocale.phrases.avoidHeading}
           </div>
-          <div className="grid grid-cols-2 gap-x-3 gap-y-1">
-            {phoneDetails.map((item, i) => (
-              <div key={i} className="flex items-center gap-1.5 truncate text-[14px] font-semibold text-[#18181b]">
+          {phoneDetailCount <= 8 ? (
+            <div className="grid grid-cols-2 gap-x-3 gap-y-1">
+              {phoneDetails.map((item, i) => (
+                <div
+                  key={i}
+                  className="flex items-center gap-1.5 truncate text-[14px] font-semibold text-[#18181b]"
+                >
+                  <span
+                    className="h-1.5 w-1.5 shrink-0 rounded-full"
+                    style={{ backgroundColor: palette.dot }}
+                    aria-hidden="true"
+                  />
+                  <span className="truncate">{item}</span>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="flex flex-wrap gap-x-2.5 gap-y-1">
+              {phoneDetails.map((item, i) => (
                 <span
-                  className="h-1.5 w-1.5 shrink-0 rounded-full"
-                  style={{ backgroundColor: palette.dot }}
-                  aria-hidden="true"
-                />
-                <span className="truncate">{item}</span>
-              </div>
-            ))}
-          </div>
+                  key={i}
+                  className={`inline-flex items-center gap-1 leading-tight font-semibold text-[#18181b] ${
+                    phoneDetailCount <= 16
+                      ? 'text-[12.5px]'
+                      : phoneDetailCount <= 24
+                      ? 'text-[11.5px]'
+                      : 'text-[10.5px]'
+                  }`}
+                >
+                  <span
+                    className="h-1.5 w-1.5 shrink-0 rounded-full"
+                    style={{ backgroundColor: palette.dot }}
+                    aria-hidden="true"
+                  />
+                  <span>{item}</span>
+                </span>
+              ))}
+            </div>
+          )}
         </div>
       )}
 

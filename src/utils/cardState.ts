@@ -3,10 +3,12 @@ import {
   KITCHEN_RULE_IDS,
   SEVERITY_LEVELS,
   TREE_NUT_IDS,
+  UMBRELLA_TAG_ALLERGEN_SPECIES,
   type AllergenId,
   type KitchenRuleId,
   type SeverityLevel,
   type TreeNutId,
+  type UmbrellaTagAllergenId,
 } from '../data/allergen-meta';
 import { CARD_LANGUAGE_CODES, type CardLanguageCode } from '../data/languages';
 
@@ -23,6 +25,9 @@ export interface CardConfig {
   treeNuts: TreeNutId[];
   customNuts: string[];
   showTreeNutDetails: boolean;
+  showUmbrellaDetails: Partial<Record<UmbrellaTagAllergenId, boolean>>;
+  umbrellaItems: Partial<Record<UmbrellaTagAllergenId, number[]>>;
+  customUmbrellaItems: Partial<Record<UmbrellaTagAllergenId, string[]>>;
   peanutItems: number[];
   showPeanutDetails: boolean;
   showHiddenSources: boolean;
@@ -54,6 +59,9 @@ export function createDefaultCardConfig(overrides?: Partial<CardConfig>): CardCo
     treeNuts: [...TREE_NUT_IDS],
     customNuts: [],
     showTreeNutDetails: false,
+    showUmbrellaDetails: {},
+    umbrellaItems: {},
+    customUmbrellaItems: {},
     peanutItems: [...DEFAULT_PEANUT_ITEM_INDICES],
     showPeanutDetails: false,
     showHiddenSources: false,
@@ -101,6 +109,46 @@ export function encodeCardState(config: CardConfig): string {
     n: config.allergens.includes('treenut') ? config.treeNuts : undefined,
     cn: config.allergens.includes('treenut') && config.customNuts.length ? config.customNuts : undefined,
     nt: config.showTreeNutDetails ? 1 : undefined,
+    ud:
+      Object.keys(config.showUmbrellaDetails || {}).some(
+        (k) => config.showUmbrellaDetails[k as UmbrellaTagAllergenId]
+      )
+        ? Object.fromEntries(
+            Object.entries(config.showUmbrellaDetails).filter(
+              ([k, v]) => v && config.allergens.includes(k as AllergenId)
+            )
+          )
+        : undefined,
+    ui:
+      Object.keys(config.showUmbrellaDetails || {}).some(
+        (k) => config.showUmbrellaDetails[k as UmbrellaTagAllergenId]
+      )
+        ? Object.fromEntries(
+            Object.entries(config.umbrellaItems).filter(
+              ([k]) =>
+                config.showUmbrellaDetails[k as UmbrellaTagAllergenId] &&
+                config.allergens.includes(k as AllergenId)
+            )
+          )
+        : undefined,
+    cu:
+      Object.entries(config.customUmbrellaItems || {}).some(
+        ([k, list]) =>
+          config.showUmbrellaDetails[k as UmbrellaTagAllergenId] &&
+          config.allergens.includes(k as AllergenId) &&
+          Array.isArray(list) &&
+          list.length > 0
+      )
+        ? Object.fromEntries(
+            Object.entries(config.customUmbrellaItems).filter(
+              ([k, list]) =>
+                config.showUmbrellaDetails[k as UmbrellaTagAllergenId] &&
+                config.allergens.includes(k as AllergenId) &&
+                Array.isArray(list) &&
+                list.length > 0
+            )
+          )
+        : undefined,
     pt: config.showPeanutDetails ? 1 : undefined,
     pi: config.showPeanutDetails ? config.peanutItems : undefined,
     hs: config.showHiddenSources ? 1 : undefined,
@@ -162,6 +210,30 @@ export function decodeCardState(input: string): CardConfig | null {
       ? parsed.c.filter((x: unknown): x is string => typeof x === 'string' && x.trim().length > 0).slice(0, 16)
       : [];
 
+    const showUmbrellaDetails: Partial<Record<UmbrellaTagAllergenId, boolean>> = {};
+    const umbrellaItems: Partial<Record<UmbrellaTagAllergenId, number[]>> = {};
+    const customUmbrellaItems: Partial<Record<UmbrellaTagAllergenId, string[]>> = {};
+    if (parsed.ud && typeof parsed.ud === 'object') {
+      for (const id of Object.keys(UMBRELLA_TAG_ALLERGEN_SPECIES) as UmbrellaTagAllergenId[]) {
+        if (parsed.ud[id] === true || parsed.ud[id] === 1) {
+          showUmbrellaDetails[id] = true;
+          const allowed = UMBRELLA_TAG_ALLERGEN_SPECIES[id] as readonly number[];
+          const rawList = parsed.ui?.[id];
+          const valid = Array.isArray(rawList)
+            ? rawList.filter((x: unknown): x is number => typeof x === 'number' && allowed.includes(x))
+            : [];
+          umbrellaItems[id] = valid.length ? valid : [...allowed];
+          const rawCustom = parsed.cu?.[id];
+          if (Array.isArray(rawCustom)) {
+            const validCustom = rawCustom
+              .filter((x: unknown): x is string => typeof x === 'string' && x.trim().length > 0)
+              .slice(0, 12);
+            if (validCustom.length) customUmbrellaItems[id] = validCustom;
+          }
+        }
+      }
+    }
+
     return {
       targetLang: validLang(parsed.t),
       bilingual: parsed.b === 1 || parsed.b === true,
@@ -173,6 +245,9 @@ export function decodeCardState(input: string): CardConfig | null {
       treeNuts: treeNuts.length ? treeNuts : ['walnut'],
       customNuts,
       showTreeNutDetails: parsed.nt === 1 || parsed.nt === true,
+      showUmbrellaDetails,
+      umbrellaItems,
+      customUmbrellaItems,
       peanutItems: peanutItems.length ? peanutItems : [0],
       showPeanutDetails: parsed.pt === 1 || parsed.pt === true,
       showHiddenSources: parsed.hs === 1 || parsed.hs === true,

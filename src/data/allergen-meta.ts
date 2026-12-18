@@ -47,6 +47,29 @@ export const TREE_NUT_IDS = [
 
 export type TreeNutId = (typeof TREE_NUT_IDS)[number];
 
+/**
+ * Umbrella / group allergens that encompass distinct sub-species allergies,
+ * mapped to the indices of their individual species entries inside `locale.allergens[id].tags`.
+ * (`treenut` uses dedicated `TREE_NUT_IDS` + custom nut support.)
+ */
+export const UMBRELLA_TAG_ALLERGEN_SPECIES = {
+  crustacean: [0, 1, 2],
+  mollusc: [0, 1, 2, 3],
+  legumes: [0, 1, 2, 3],
+  seeds: [0, 1, 2],
+  allium: [0, 1, 2],
+  nightshade: [0, 1, 2, 3],
+  latex_fruits: [0, 1, 2],
+  citrus: [0, 1],
+  berries: [0, 1],
+} as const;
+
+export type UmbrellaTagAllergenId = keyof typeof UMBRELLA_TAG_ALLERGEN_SPECIES;
+
+export function isUmbrellaTagAllergen(id: AllergenId): id is UmbrellaTagAllergenId {
+  return id in UMBRELLA_TAG_ALLERGEN_SPECIES;
+}
+
 export const KITCHEN_RULE_IDS = [
   'clean_surfaces',
   'separate_utensils',

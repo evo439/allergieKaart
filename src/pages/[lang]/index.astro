@@ -18,6 +18,13 @@ const ui = getUiLocale(uiLang);
 const jsonLd = [
   {
     '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: siteConfig.brandName,
+    alternateName: ['MyAllergyCard.app', 'My Allergy Card'],
+    url: `${siteConfig.domain}/`,
+  },
+  {
+    '@context': 'https://schema.org',
     '@type': 'WebApplication',
     name: `${siteConfig.brandName} Allergy Card Builder`,
     url: `${siteConfig.domain}/${uiLang}/`,

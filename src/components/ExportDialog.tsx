@@ -88,7 +88,7 @@ export function ExportDialog({ open, onClose, ui, onExportAction }: ExportDialog
     <dialog
       ref={dialogRef}
       aria-labelledby="export-dialog-title"
-      className="w-full max-w-lg rounded-2xl bg-white p-0 shadow-2xl open:block"
+      className="m-auto w-full max-w-lg rounded-2xl bg-white p-0 shadow-2xl open:block"
       {...closedByProps}
     >
       <div className="relative rounded-2xl bg-white p-6 sm:p-7">
@@ -134,7 +134,7 @@ export function ExportDialog({ open, onClose, ui, onExportAction }: ExportDialog
             <div className="flex items-center gap-3">
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#1b4d3e] text-white">
                 {busyAction === 'wallet' ? (
-                  <Loader2 size={20} className="animate-spin" aria-hidden="true" />
+                  <Loader2 size={20} className="animate-spin motion-reduce:animate-none" aria-hidden="true" />
                 ) : (
                   <FileText size={20} aria-hidden="true" />
                 )}
@@ -162,7 +162,7 @@ export function ExportDialog({ open, onClose, ui, onExportAction }: ExportDialog
             <div className="flex items-center gap-3">
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#f3f1ec] text-[#18181b]">
                 {busyAction === 'a6' ? (
-                  <Loader2 size={20} className="animate-spin" aria-hidden="true" />
+                  <Loader2 size={20} className="animate-spin motion-reduce:animate-none" aria-hidden="true" />
                 ) : (
                   <FileText size={20} aria-hidden="true" />
                 )}
@@ -190,7 +190,7 @@ export function ExportDialog({ open, onClose, ui, onExportAction }: ExportDialog
             <div className="flex items-center gap-3">
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#f3f1ec] text-[#18181b]">
                 {busyAction === 'phone' ? (
-                  <Loader2 size={20} className="animate-spin" aria-hidden="true" />
+                  <Loader2 size={20} className="animate-spin motion-reduce:animate-none" aria-hidden="true" />
                 ) : (
                   <ImageIcon size={20} aria-hidden="true" />
                 )}

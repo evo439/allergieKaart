@@ -23,7 +23,7 @@ const [initialTargetLocale, initialUiCardLocale] = await Promise.all([
   uiLang === 'en' ? Promise.resolve(enCardLocale) : loadCardLocale(uiLang),
 ]);
 
-const featuredGuides = getGuides(uiLang).slice(0, 3);
+const featuredGuides = getGuides(uiLang);
 const guidesHubHref = getGuidesHubPath(uiLang);
 const guidesCopy = STATIC_PAGES[uiLang].guidesUi;
 ---

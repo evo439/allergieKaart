@@ -51,6 +51,7 @@ export interface UiLocale {
     showTop14OnlyBtn: string;
     addOwnAllergenBtn: string;
     showTreeNutsSeparatelyLabel: string;
+    showSpecificTypesLabel: string;
     showPeanutItemsSeparatelyLabel: string;
     showHiddenSourcesLabel: string;
     optionalDetailsSummary: string;
@@ -59,6 +60,7 @@ export interface UiLocale {
     selectAllNuts: string;
     deselectAllNuts: string;
     addCustomNutPlaceholder: string;
+    addCustomTypePlaceholder: string;
     autoTranslateLabel: string;
     autoTranslateWarningTitle: string;
     autoTranslateWarningBody: string;
